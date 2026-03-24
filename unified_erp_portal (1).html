@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unified Campus ERP — Portal Structure</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --white: #ffffff;
+    --bg: #f5f6fa;
+    --surface: #ffffff;
+    --surface2: #f9fafb;
+    --border: #e8eaed;
+    --border2: #d1d5db;
+    --text-primary: #111827;
+    --text-secondary: #4b5563;
+    --text-muted: #9ca3af;
+    --accent: #2563eb;
+    --accent-light: #eff6ff;
+    --accent-mid: #bfdbfe;
+    --green: #059669;
+    --green-light: #ecfdf5;
+    --amber: #d97706;
+    --amber-light: #fffbeb;
+    --purple: #7c3aed;
+    --purple-light: #f5f3ff;
+    --red: #dc2626;
+    --red-light: #fef2f2;
+    --teal: #0d9488;
+    --teal-light: #f0fdfa;
+    --indigo: #4338ca;
+    --indigo-light: #eef2ff;
+    --slate: #475569;
+    --slate-light: #f8fafc;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --radius-lg: 14px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow: 0 4px 12px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.04);
+    --shadow-lg: 0 10px 30px rgba(0,0,0,0.1), 0 4px 10px rgba(0,0,0,0.05);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── TOP HEADER ── */
+  .top-header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow-sm);
+  }
+  .logo-area { display: flex; align-items: center; gap: 10px; }
+  .logo-mark {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: linear-gradient(135deg, #2563eb 0%, #4338ca 100%);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 700; font-size: 14px;
+    font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: -0.5px;
+  }
+  .logo-text { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 16px; font-weight: 700; color: var(--text-primary); letter-spacing: -0.3px; }
+  .logo-sub { font-size: 11px; color: var(--text-muted); font-weight: 400; margin-left: 2px; }
+  .header-meta { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 16px; }
+  .header-badge {
+    background: var(--accent-light); color: var(--accent); padding: 3px 10px;
+    border-radius: 20px; font-size: 11px; font-weight: 600; letter-spacing: 0.2px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 40px 40px 0;
+  }
+  .hero-inner { max-width: 1100px; margin: 0 auto; }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 600; color: var(--accent); text-transform: uppercase;
+    letter-spacing: 0.8px; margin-bottom: 10px;
+  }
+  .hero-eyebrow-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+  .hero-title {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 28px; font-weight: 700; color: var(--text-primary);
+    letter-spacing: -0.5px; line-height: 1.25; margin-bottom: 8px;
+  }
+  .hero-title span { color: var(--accent); }
+  .hero-desc { font-size: 14px; color: var(--text-secondary); max-width: 600px; margin-bottom: 28px; line-height: 1.7; }
+
+  /* ── USER TABS ── */
+  .tabs-wrap {
+    display: flex; gap: 0; overflow-x: auto;
+    scrollbar-width: none; border-top: 1px solid var(--border);
+  }
+  .tabs-wrap::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    display: flex; align-items: center; gap: 8px;
+    padding: 13px 20px; cursor: pointer;
+    border: none; background: transparent;
+    font-family: inherit; font-size: 13px; font-weight: 500;
+    color: var(--text-muted); white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all .2s; position: relative; top: 1px;
+  }
+  .tab-btn:hover { color: var(--text-secondary); background: var(--bg); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); background: transparent; }
+  .tab-avatar {
+    width: 24px; height: 24px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; flex-shrink: 0;
+  }
+  .tab-count {
+    font-size: 10px; background: var(--bg); color: var(--text-muted);
+    padding: 1px 6px; border-radius: 10px; font-weight: 500; border: 1px solid var(--border);
+  }
+  .tab-btn.active .tab-count { background: var(--accent-light); color: var(--accent); border-color: var(--accent-mid); }
+
+  /* ── MAIN CONTENT ── */
+  .main { max-width: 1100px; margin: 0 auto; padding: 32px 40px 60px; }
+
+  /* ── PORTAL VIEW ── */
+  .portal-view { display: none; }
+  .portal-view.active { display: block; }
+
+  /* ── STATS ROW ── */
+  .stats-row {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 12px; margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-val { font-size: 24px; font-weight: 700; font-family: 'Plus Jakarta Sans', sans-serif; color: var(--text-primary); letter-spacing: -0.5px; }
+  .stat-lbl { font-size: 11px; color: var(--text-muted); font-weight: 500; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .stat-card.highlight-blue .stat-val { color: var(--accent); }
+  .stat-card.highlight-green .stat-val { color: var(--green); }
+
+  /* ── LEGEND ── */
+  .legend-row {
+    display: flex; align-items: center; gap: 16px; margin-bottom: 24px;
+    flex-wrap: wrap; font-size: 12px; color: var(--text-secondary);
+  }
+  .legend-row strong { color: var(--text-secondary); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.9px;
+    text-transform: uppercase; color: var(--text-muted);
+    margin: 28px 0 12px; display: flex; align-items: center; gap: 8px;
+  }
+  .section-label::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  /* ── MODULE GRID ── */
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+
+  /* ── MODULE CARD ── */
+  .module-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow .2s, border-color .2s;
+  }
+  .module-card:hover { box-shadow: var(--shadow); border-color: var(--border2); }
+
+  .module-header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 16px; cursor: pointer;
+    user-select: none; transition: background .15s;
+  }
+  .module-header:hover { background: var(--surface2); }
+
+  .module-icon-wrap {
+    width: 38px; height: 38px; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0; border: 1px solid transparent;
+  }
+
+  .module-info { flex: 1; min-width: 0; }
+  .module-name {
+    font-size: 13px; font-weight: 600; color: var(--text-primary);
+    font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: -0.1px;
+  }
+  .module-meta { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+  .chevron-icon {
+    width: 18px; height: 18px; display: flex; align-items: center; justify-content: center;
+    color: var(--text-muted); transition: transform .22s ease; flex-shrink: 0;
+  }
+  .chevron-icon svg { width: 12px; height: 12px; }
+  .module-card.open .chevron-icon { transform: rotate(90deg); }
+
+  /* ── PAGES LIST ── */
+  .module-pages {
+    display: none;
+    border-top: 1px solid var(--border);
+    background: var(--surface2);
+  }
+  .module-card.open .module-pages { display: block; }
+
+  .page-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 9px 16px 9px 56px;
+    border-bottom: 1px solid var(--border);
+    transition: background .12s;
+  }
+  .page-row:last-child { border-bottom: none; }
+  .page-row:hover { background: var(--white); }
+
+  .page-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--border2); flex-shrink: 0; margin-top: 6px;
+  }
+  .page-body { flex: 1; min-width: 0; }
+  .page-name {
+    font-size: 13px; font-weight: 500; color: var(--text-primary);
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .page-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; margin-top: 2px; }
+
+  /* ── BADGES ── */
+  .badge {
+    display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 7px;
+    border-radius: 20px; letter-spacing: 0.2px; flex-shrink: 0;
+  }
+  .badge-cims { background: var(--accent-light); color: var(--accent); }
+  .badge-new  { background: var(--green-light); color: var(--green); }
+  .badge-shared { background: var(--amber-light); color: var(--amber); }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+  /* ── PRINT / EXPORT NOTE ── */
+  .footer-note {
+    text-align: center; font-size: 11px; color: var(--text-muted);
+    margin-top: 48px; padding: 16px; border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 700px) {
+    .hero, .main { padding-left: 16px; padding-right: 16px; }
+    .top-header { padding: 0 16px; }
+    .stats-row { grid-template-columns: repeat(3, 1fr); }
+    .modules-grid { grid-template-columns: 1fr; }
+    .hero-title { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP HEADER -->
+<header class="top-header">
+  <div class="logo-area">
+    <div class="logo-mark">ERP</div>
+    <div>
+      <div class="logo-text">CampusOne <span class="logo-sub">ERP</span></div>
+    </div>
+  </div>
+  <div class="header-meta">
+    <span>Portal Structure Document</span>
+    <span class="header-badge">v1.0 — 2025</span>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow"><span class="hero-eyebrow-dot"></span>Unified Platform</div>
+    <h1 class="hero-title">Campus ERP &amp; <span>Infrastructure Portal</span></h1>
+    <p class="hero-desc">
+      A single integrated platform combining Faculty Administration (HR, Payroll, Academics) and Campus Infrastructure Management (CIMS) — covering all user roles from Super Admin to Students.
+    </p>
+
+    <!-- USER TABS -->
+    <div class="tabs-wrap" id="tabs-wrap"></div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main" id="main-content"></div>
+
+<div class="footer-note">CampusOne ERP — Unified Portal Structure &nbsp;|&nbsp; Faculty Administration + Campus Infrastructure Management System &nbsp;|&nbsp; Document Version 1.0</div>
+
+<script>
+const USERS = [
+  {
+    id: 'super-admin', label: 'Super Admin',
+    color: '#2563eb', bg: '#eff6ff', avatarColor: '#2563eb', avatarBg: '#dbeafe',
+    sections: [
+      { title: 'Overview', modules: [
+        { name: 'Dashboard', icon: '◈', iconBg: '#eff6ff', iconBorder: '#bfdbfe', pages: [
+          { name: 'Unified Dashboard', desc: 'Bird\'s-eye view of all ERP modules — faculty HR, campus infrastructure, hostel, transport, financials, and active alerts across both systems.' },
+          { name: 'Quick Actions Panel', desc: 'Shortcuts to the most-used admin tasks across all portals.' },
+        ]},
+      ]},
+      { title: 'Faculty Administration', modules: [
+        { name: 'Faculty Management', icon: '◈', iconBg: '#eff6ff', iconBorder: '#bfdbfe', pages: [
+          { name: 'All Faculty', desc: 'Searchable directory of all faculty with academic and employment profiles.' },
+          { name: 'Add New Faculty', desc: 'Onboarding wizard capturing personal, academic, and admin details.' },
+          { name: 'Probation Tracker', desc: 'Monitor probationary periods, milestones, and review dates.' },
+          { name: 'Promotions & Increments', desc: 'Manage promotion cycles, appraisal workflows, and salary adjustments.' },
+          { name: 'Transfers & Exits', desc: 'Handle inter-department transfers and offboarding workflows.' },
+        ]},
+        { name: 'Attendance & Leave', icon: '◈', iconBg: '#ecfdf5', iconBorder: '#a7f3d0', pages: [
+          { name: 'Attendance Monitor', desc: 'Real-time dashboard of daily faculty attendance with anomaly detection.' },
+          { name: 'Leave Approvals', desc: 'Centralized queue to approve or reject faculty leave requests.' },
+          { name: 'Regularization Queue', desc: 'Review and approve attendance correction requests from faculty.' },
+        ]},
+        { name: 'Payroll & Finance', icon: '◈', iconBg: '#fffbeb', iconBorder: '#fde68a', pages: [
+          { name: 'Salary Processing', desc: 'Monthly payroll generation, deductions, bonuses, and payslips.' },
+          { name: 'Reimbursement Queue', desc: 'Review and approve expense claims submitted by faculty.' },
+          { name: 'Loan Management', desc: 'Track institutional loans and salary advances with repayment schedules.' },
+        ]},
+        { name: 'Legal & Governance', icon: '◈', iconBg: '#fef2f2', iconBorder: '#fecaca', pages: [
+          { name: 'Policy Management', desc: 'Draft, publish, and update institutional policies.' },
+          { name: 'Compliance Tracker', desc: 'Monitor regulatory deadlines and compliance documentation.' },
+          { name: 'Bonds & Contracts', desc: 'Archive for employment contracts and bond agreements.' },
+          { name: 'Grievance Queue', desc: 'Manage formal staff complaints from submission to closure.' },
+        ]},
+        { name: 'Academic & Research', icon: '◈', iconBg: '#f0fdf4', iconBorder: '#bbf7d0', pages: [
+          { name: 'Committee Management', desc: 'Create committees, assign members, schedule meetings, and archive minutes.' },
+          { name: 'PBAS Review', desc: 'Evaluate Performance Based Appraisal submissions for career advancement.' },
+          { name: 'Grants & Projects', desc: 'Track research grants, fund allocation, and project milestones.' },
+        ]},
+      ]},
+      { title: 'Campus Infrastructure (CIMS)', modules: [
+        { name: 'Campus Management', icon: '◈', iconBg: '#eff6ff', iconBorder: '#bfdbfe', pages: [
+          { name: 'Buildings', desc: 'Manage campus buildings — floors, departments, and structural status.', tag: 'cims' },
+          { name: 'Classrooms', desc: 'Track availability, capacity, and amenities per classroom.', tag: 'cims' },
+          { name: 'Laboratories', desc: 'Monitor lab spaces, equipment, safety protocols, and allocations.', tag: 'cims' },
+          { name: 'Auditoriums', desc: 'Manage large event spaces — capacity, AV status, readiness.', tag: 'cims' },
+          { name: 'Seminar Halls', desc: 'Handle smaller presentation and workshop rooms.', tag: 'cims' },
+          { name: 'Other Facilities', desc: 'Cafeterias, sports complexes, recreation centers, and misc. spaces.', tag: 'cims' },
+          { name: 'Campus Digital Twin (3D)', desc: 'Interactive 3D campus visualization with real-time status overlays.', tag: 'cims' },
+        ]},
+        { name: 'Booking Management', icon: '◈', iconBg: '#ecfdf5', iconBorder: '#a7f3d0', pages: [
+          { name: 'Room Booking', desc: 'Approve and manage reservations for classrooms and meeting rooms.', tag: 'cims' },
+          { name: 'Lab Booking', desc: 'Schedule and oversee laboratory session reservations.', tag: 'cims' },
+          { name: 'Auditorium Booking', desc: 'Handle large-event reservations with conflict management.', tag: 'cims' },
+          { name: 'Calendar View', desc: 'Visual calendar of all bookings campus-wide.', tag: 'cims' },
+          { name: 'Other Bookings', desc: 'Sports grounds, guest houses, and specialized equipment.', tag: 'cims' },
+        ]},
+        { name: 'Hostel Management', icon: '◈', iconBg: '#fef2f2', iconBorder: '#fecaca', pages: [
+          { name: 'Hostel Overview', desc: 'Occupancy rates, pending complaints, and status across all hostels.', tag: 'cims' },
+          { name: 'Boys Hostel', desc: 'Room allocations, student details, and fee tracking.', tag: 'cims' },
+          { name: 'Girls Hostel', desc: 'Room allocations, student details, and fee tracking.', tag: 'cims' },
+          { name: 'Hostel Entry & Exit', desc: 'Track daily student movement with biometric integration.', tag: 'cims' },
+          { name: 'Hostel Attendance', desc: 'Record nightly attendance for safety and curfew compliance.', tag: 'cims' },
+          { name: 'Mess Management', desc: 'Meal plans, daily menus, student feedback, and food inventory.', tag: 'cims' },
+          { name: 'Hostel Complaints', desc: 'Ticketing for student-reported issues with resolution tracking.', tag: 'cims' },
+        ]},
+        { name: 'Transportation', icon: '◈', iconBg: '#fffbeb', iconBorder: '#fde68a', pages: [
+          { name: 'Bus Fleet', desc: 'Registry of all campus vehicles — condition, registration, and insurance.', tag: 'cims' },
+          { name: 'Routes', desc: 'Define routes, stops, timings, and vehicle assignments.', tag: 'cims' },
+          { name: 'Driver Management', desc: 'Profiles, license validity, assigned routes, and shifts.', tag: 'cims' },
+          { name: 'Student Bus Pass', desc: 'Application, approval, and issuance of transport passes.', tag: 'cims' },
+          { name: 'Live Tracking', desc: 'Real-time GPS of the entire bus fleet with route adherence monitoring.', tag: 'cims' },
+        ]},
+        { name: 'Parking', icon: '◈', iconBg: '#eff6ff', iconBorder: '#bfdbfe', pages: [
+          { name: 'Parking Management', desc: 'Oversee lots — total capacity, available spots, and zones.', tag: 'cims' },
+          { name: 'Parking Passes', desc: 'Issue, renew, and validate permits for staff, students, and visitors.', tag: 'cims' },
+          { name: 'Main Gate Entry/Exit', desc: 'Monitor vehicle and pedestrian flow for campus security.', tag: 'cims' },
+        ]},
+        { name: 'Maintenance', icon: '◈', iconBg: '#f0fdf4', iconBorder: '#bbf7d0', pages: [
+          { name: 'Maintenance Requests', desc: 'Centralized inbox for all repair and maintenance tickets.', tag: 'cims' },
+          { name: 'Work Orders', desc: 'Convert requests into actionable orders with tasks and deadlines.', tag: 'cims' },
+          { name: 'Staff Assignment', desc: 'Allocate work orders to maintenance personnel based on availability.', tag: 'cims' },
+        ]},
+        { name: 'Asset Management', icon: '◈', iconBg: '#fef2f2', iconBorder: '#fecaca', pages: [
+          { name: 'Equipment', desc: 'Track high-value equipment — location, lifecycle, and condition.', tag: 'cims' },
+          { name: 'Furniture', desc: 'Manage desks, chairs, and furnishings across all campus spaces.', tag: 'cims' },
+          { name: 'Inventory', desc: 'Oversee consumable supplies with reorder alerts.', tag: 'cims' },
+          { name: 'Faculty Assets', desc: 'Assets assigned to individual faculty members (laptops, access cards).', tag: 'shared' },
+        ]},
+      ]},
+      { title: 'Insights & System', modules: [
+        { name: 'Reports & Analytics', icon: '◈', iconBg: '#f5f3ff', iconBorder: '#ddd6fe', pages: [
+          { name: 'HR Reports', desc: 'Faculty headcount, attendance trends, turnover, and appraisal stats.' },
+          { name: 'Finance Reports', desc: 'Payroll expenditure, reimbursements, and loan summaries.' },
+          { name: 'Infrastructure Reports', desc: 'Facility usage, maintenance costs, hostel occupancy, transport efficiency.', tag: 'cims' },
+          { name: 'Academic Reports', desc: 'Research output, committee activity, and PBAS scores.' },
+          { name: 'Custom Report Builder', desc: 'Drag-and-drop tool to generate and export custom data reports.', tag: 'new' },
+        ]},
+        { name: 'Notifications', icon: '◈', iconBg: '#ecfdf5', iconBorder: '#a7f3d0', pages: [
+          { name: 'Broadcast Announcements', desc: 'Send campus-wide or role-specific announcements.' },
+          { name: 'Notification History', desc: 'Log of all sent alerts and system notifications.' },
+        ]},
+        { name: 'System Settings', icon: '◈', iconBg: '#fffbeb', iconBorder: '#fde68a', pages: [
+          { name: 'Admin Roles (RBAC)', desc: 'Define and manage role-based access for all portal users.' },
+          { name: 'Email Templates', desc: 'Customize automated emails for leave, onboarding, alerts, etc.' },
+          { name: 'Device Logins', desc: 'Monitor active sessions and login history for security.', tag: 'cims' },
+          { name: 'Integration Settings', desc: 'Configure external systems — biometrics, GPS, payment gateways.', tag: 'new' },
+        ]},
+      ]},
+    ]
+  },
+  {
+    id: 'faculty', label: 'Faculty',
+    color: '#059669', bg: '#ecfdf5', avatarColor: '#059669', avatarBg: '#d1fae5',
+    sections: [
+      { title: 'Overview', modules: [
+        { name: 'Dashboard', icon: '◈', iconBg: '#ecfdf5', iconBorder: '#a7f3d0', pages: [
+          { name: 'Personal Dashboard', desc: 'Upcoming schedule, pending tasks, recent announcements, and quick links.' },
+        ]},
+      ]},
+      { title: 'HR & Payroll', modules: [
+        { name: 'My Profile & HR', icon: '◈', iconBg: '#ecfdf5', iconBorder: '#a7f3d0', pages: [
+          { name: 'My Service Book', desc: 'Digital record of complete employment history, qualifications, and promotions.' },
+          { name: 'Attendance Logs', desc: 'Personal daily attendance, punch-in/out times, and attendance percentage.' },
+          { name: 'Leave Application', desc: 'Apply for leave, view balances, and track request status.' },
+          { name: 'Payroll & Tax', desc: 'View payslips, Form 16, and manage tax-saving declarations.' },
+        ]},
+        { name: 'Finance', icon: '◈', iconBg: '#fffbeb', iconBorder: '#fde68a', pages: [
+          { name: 'Reimbursements', desc: 'Upload receipts, claim official expenses, and track approval and payout.' },
+        ]},
+        { name: 'Legal & Governance', icon: '◈', iconBg: '#fef2f2', iconBorder: '#fecaca', pages: [
+          { name: 'Policies & Compliance', desc: 'Read and acknowledge institutional policies and circulars.' },
+          { name: 'Contracts & Bonds', desc: 'View your active employment contract, NDAs, and signed bonds.' },
+          { name: 'Grievance Redressal', desc: 'Log a formal complaint and track its resolution status.' },
+        ]},
+      ]},
+      { title: 'Academic & Research', modules: [
+        { name: 'Academic Roles', icon: '◈', iconBg: '#f0fdf4', iconBorder: '#bbf7d0', pages: [
+          { name: 'External Engagement', desc: 'Log guest lectures, consulting, conferences, and external activities.' },
+          { name: 'Committee Meetings', desc: 'View your committee memberships, meeting schedules, agendas, and minutes.' },
+        ]},
+        { name: 'Research & Appraisal', icon: '◈', iconBg: '#f5f3ff', iconBorder: '#ddd6fe', pages: [
+          { name: 'Publications', desc: 'Upload and manage research papers, books, and articles.' },
+          { name: 'Grants & Projects', desc: 'Track research grants, budgets, timelines, and reporting requirements.' },
+          { name: 'Appraisal (PBAS)', desc: 'Submit teaching, research, and admin contributions for annual review.' },
+        ]},
+      ]},
+      { title: 'Campus & Logistics', modules: [
+        { name: 'My Assets', icon: '◈', iconBg: '#ecfdf5', iconBorder: '#a7f3d0', pages: [
+          { name: 'Assigned Assets', desc: 'View all institution-owned assets assigned to you (laptop, access cards, etc.).' },
+          { name: 'Request Equipment', desc: 'Submit requests for new equipment or replacements.', tag: 'new' },
+        ]},
+        { name: 'Room & Space Booking', icon: '◈', iconBg: '#eff6ff', iconBorder: '#bfdbfe', pages: [
+          { name: 'Book a Room / Lab', desc: 'Check facility availability and submit booking requests.', tag: 'cims' },
+          { name: 'My Bookings', desc: 'View and manage your upcoming space reservations.', tag: 'new' },
+        ]},
+        { name: 'Parking', icon: '◈', iconBg: '#fffbeb', iconBorder: '#fde68a', pages: [
+          { name: 'My Parking Pass', desc: 'View, apply for, or renew your campus parking permit.', tag: 'new' },
+          { name: 'Parking Availability', desc: 'Live view of available spots in faculty-designated zones.', tag: 'new' },
+        ]},
+        { name: 'Maintenance', icon: '◈', iconBg: '#fef2f2', iconBorder: '#fecaca', pages: [
+          { name: 'Raise a Complaint', desc: 'Report infrastructure or IT issues in your office or campus area.', tag: 'new' },
+          { name: 'My Complaints', desc: 'Track status and updates on your submitted maintenance requests.', tag: 'new' },
+        ]},
+      ]},
+      { title: 'Campus Info', modules: [
+        { name: 'Announcements', icon: '◈', iconBg: '#ecfdf5', iconBorder: '#a7f3d0', pages: [
+          { name: 'Noticeboard', desc: 'View all institutional announcements, circulars, and alerts.', tag: 'new' },
+          { name: 'Transport Updates', desc: 'Real-time bus schedule, route changes, and live tracking access.', tag: 'new' },
+        ]},
+      ]},
+    ]
+  },
+  {
+    id: 'hostel-admin', label: 'Hostel Admin',
+    color: '#dc2626', bg: '#fef2f2', avatarColor: '#dc2626', avatarBg: '#fee2e2',
+    sections: [
+      { title: 'Overview', modules: [
+        { name: 'Dashboard', icon: '◈', iconBg: '#fef2f2', iconBorder: '#fecaca', pages: [
+          { name: 'Hostel Dashboard', desc: 'Occupancy summary, today\'s complaints, pending approvals, and attendance overview.', tag: 'new' },
+        ]},
+      ]},
+      { title: 'Resident Management', modules: [
+        { name: 'Room & Allocation', icon: '◈', iconBg: '#fef2f2', iconBorder: '#fecaca', pages: [
+          { name: 'Room Allocations', desc: 'Assign, swap, and manage room assignments for all residents.', tag: 'cims' },
+          { name: 'Resident Directory', desc: 'Searchable list of all hostel residents with room and contact details.', tag: 'new' },
+          { name: 'Occupancy Status', desc: 'Real-time view of vacant, occupied, and maintenance-blocked rooms.', tag: 'new' },
+        ]},
+        { name: 'Entry & Attendance', icon: '◈', iconBg: '#ecfdf5', iconBorder: '#a7f3d0', pages: [
+          { name: 'Entry & Exit Log', desc: 'Live and historical log of student movement in/out of hostel.', tag: 'cims' },
+          { name: 'Nightly Attendance', desc: 'Mark and review nightly attendance roll for all residents.', tag: 'cims' },
+          { name: 'Late Entry Requests', desc: 'Review and approve requests for curfew relaxation.', tag: 'new' },
+        ]},
+      ]},
+      { title: 'Facilities', modules: [
+        { name: 'Mess Management', icon: '◈', iconBg: '#fffbeb', iconBorder: '#fde68a', pages: [
+          { name: 'Meal Plans', desc: 'Set and manage meal subscription plans for residents.', tag: 'cims' },
+          { name: 'Daily Menu', desc: 'Publish daily menus and communicate to residents.', tag: 'new' },
+          { name: 'Food Inventory', desc: 'Track ingredient stock levels and reorder requirements.', tag: 'cims' },
+          { name: 'Resident Feedback', desc: 'View and act on mess quality feedback from students.', tag: 'new' },
+        ]},
+        { name: 'Complaints & Maintenance', icon: '◈', iconBg: '#f0fdf4', iconBorder: '#bbf7d0', pages: [
+          { name: 'Complaints Inbox', desc: 'View all hostel maintenance complaints raised by residents.', tag: 'cims' },
+          { name: 'Escalate to Maintenance', desc: 'Forward unresolved complaints to the campus maintenance team.', tag: 'new' },
+          { name: 'Resolved Complaints', desc: 'Archive of closed complaints with resolution notes.', tag: 'new' },
+        ]},
+      ]},
+      { title: 'Finance & Reports', modules: [
+        { name: 'Fees & Finance', icon: '◈', iconBg: '#f5f3ff', iconBorder: '#ddd6fe', pages: [
+          { name: 'Fee Collection', desc: 'Track hostel fee payments, dues, and outstanding balances.', tag: 'new' },
+          { name: 'Fee Receipts', desc: 'Generate and share fee receipts with residents.', tag: 'new' },
+        ]},
+        { name: 'Reports', icon: '◈', iconBg: '#eff6ff', iconBorder: '#bfdbfe', pages: [
+          { name: 'Occupancy Reports', desc: 'Monthly and yearly occupancy trend reports.', tag: 'new' },
+          { name: 'Attendance Reports', desc: 'Aggregated attendance and curfew compliance reports.', tag: 'new' },
+        ]},
+      ]},
+    ]
+  },
+  {
+    id: 'transport-admin', label: 'Transport Admin',
+    color: '#2563eb', bg: '#eff6ff', avatarColor: '#2563eb', avatarBg: '#dbeafe',
+    sections: [
+      { title: 'Overview', modules: [
+        { name: 'Dashboard', icon: '◈', iconBg: '#eff6ff', iconBorder: '#bfdbfe', pages: [
+          { name: 'Transport Dashboard', desc: 'Live bus positions, today\'s schedule status, alerts, and fleet health summary.', tag: 'new' },
+        ]},
+      ]},
+      { title: 'Fleet & Routes', modules: [
+        { name: 'Bus Fleet', icon: '◈', iconBg: '#eff6ff', iconBorder: '#bfdbfe', pages: [
+          { name: 'Vehicle Registry', desc: 'All buses — registration, insurance, fitness certificates, and service due dates.', tag: 'cims' },
+          { name: 'Maintenance Schedule', desc: 'Upcoming and past service records for each vehicle.', tag: 'new' },
+          { name: 'Fuel Management', desc: 'Log and track fuel consumption per vehicle.', tag: 'new' },
+        ]},
+        { name: 'Routes & Schedules', icon: '◈', iconBg: '#ecfdf5', iconBorder: '#a7f3d0', pages: [
+          { name: 'Route Management', desc: 'Create and edit bus routes with stops, timings, and assigned buses.', tag: 'cims' },
+          { name: 'Schedule Management', desc: 'Define trip schedules — departure and arrival times per route.', tag: 'new' },
+          { name: 'Route Deviation Alerts', desc: 'Get notified when a bus deviates from its defined route.', tag: 'new' },
+        ]},
+      ]},
+      { title: 'Drivers & Passes', modules: [
+        { name: 'Driver Management', icon: '◈', iconBg: '#fffbeb', iconBorder: '#fde68a', pages: [
+          { name: 'Driver Profiles', desc: 'Contact info, license validity, assigned routes, and shift schedules.', tag: 'cims' },
+          { name: 'Driver Attendance', desc: 'Log and track driver attendance and shift adherence.', tag: 'new' },
+          { name: 'Incident Reports', desc: 'Record and manage traffic incidents or complaints against drivers.', tag: 'new' },
+        ]},
+        { name: 'Bus Pass Management', icon: '◈', iconBg: '#f5f3ff', iconBorder: '#ddd6fe', pages: [
+          { name: 'Student Bus Passes', desc: 'Approve, issue, and renew transport passes for students.', tag: 'cims' },
+          { name: 'Faculty Bus Passes', desc: 'Manage transport pass applications from faculty members.', tag: 'new' },
+          { name: 'Pass Revenue', desc: 'Track pass fee collections and pending dues.', tag: 'new' },
+        ]},
+      ]},
+      { title: 'Tracking & Reports', modules: [
+        { name: 'Live Tracking', icon: '◈', iconBg: '#f0fdf4', iconBorder: '#bbf7d0', pages: [
+          { name: 'GPS Live Map', desc: 'Real-time GPS positions of all buses with route overlays.', tag: 'cims' },
+          { name: 'ETA Board', desc: 'Estimated arrival times per stop across all active routes.', tag: 'new' },
+        ]},
+        { name: 'Reports', icon: '◈', iconBg: '#eff6ff', iconBorder: '#bfdbfe', pages: [
+          { name: 'Route Efficiency Reports', desc: 'On-time performance, ridership, and cost per route.', tag: 'new' },
+          { name: 'Driver Performance', desc: 'Punctuality, incident records, and feedback per driver.', tag: 'new' },
+        ]},
+      ]},
+    ]
+  },
+  {
+    id: 'driver', label: 'Driver',
+    color: '#059669', bg: '#ecfdf5', avatarColor: '#059669', avatarBg: '#d1fae5',
+    sections: [
+      { title: 'My Portal', modules: [
+        { name: 'Dashboard', icon: '◈', iconBg: '#ecfdf5', iconBorder: '#a7f3d0', pages: [
+          { name: 'My Dashboard', desc: 'Today\'s assigned route, trip schedule, and pending notifications.', tag: 'new' },
+        ]},
+        { name: 'My Routes & Schedule', icon: '◈', iconBg: '#eff6ff', iconBorder: '#bfdbfe', pages: [
+          { name: 'Today\'s Schedule', desc: 'View assigned trips, timings, and stops for the current day.', tag: 'new' },
+          { name: 'Route Map', desc: 'Interactive map of your assigned route with stop details.', tag: 'new' },
+          { name: 'Trip History', desc: 'Log of all past trips with timings and attendance.', tag: 'new' },
+        ]},
+        { name: 'Attendance & Leave', icon: '◈', iconBg: '#ecfdf5', iconBorder: '#a7f3d0', pages: [
+          { name: 'Mark Attendance', desc: 'Check in / check out for duty shifts.', tag: 'new' },
+          { name: 'Leave Application', desc: 'Apply for leave and track approval status.', tag: 'new' },
+        ]},
+        { name: 'Reporting', icon: '◈', iconBg: '#fef2f2', iconBorder: '#fecaca', pages: [
+          { name: 'Incident Report', desc: 'Report accidents, breakdowns, or passenger complaints.', tag: 'new' },
+          { name: 'Fuel Log', desc: 'Submit fuel fill-up records with odometer readings.', tag: 'new' },
+          { name: 'Bus Condition Report', desc: 'Daily pre-trip vehicle checklist for safety compliance.', tag: 'new' },
+        ]},
+      ]},
+    ]
+  },
+  {
+    id: 'student', label: 'Student',
+    color: '#d97706', bg: '#fffbeb', avatarColor: '#d97706', avatarBg: '#fef3c7',
+    sections: [
+      { title: 'Overview', modules: [
+        { name: 'Dashboard', icon: '◈', iconBg: '#fffbeb', iconBorder: '#fde68a', pages: [
+          { name: 'Student Dashboard', desc: 'Announcements, hostel notices, bus tracking shortcut, and upcoming events.', tag: 'new' },
+        ]},
+      ]},
+      { title: 'Hostel', modules: [
+        { name: 'My Hostel', icon: '◈', iconBg: '#fef2f2', iconBorder: '#fecaca', pages: [
+          { name: 'My Room Details', desc: 'View your assigned room, roommates, and hostel block information.', tag: 'new' },
+          { name: 'Entry / Exit Pass', desc: 'Request an approved pass to exit hostel outside regular hours.', tag: 'new' },
+          { name: 'Attendance Record', desc: 'View your personal hostel attendance history.', tag: 'new' },
+        ]},
+        { name: 'Mess & Food', icon: '◈', iconBg: '#fffbeb', iconBorder: '#fde68a', pages: [
+          { name: 'Mess Menu', desc: 'View today\'s and upcoming daily menus.', tag: 'new' },
+          { name: 'Meal Plan', desc: 'View your active meal plan and subscription details.', tag: 'new' },
+          { name: 'Submit Mess Feedback', desc: 'Rate and comment on food quality.', tag: 'new' },
+        ]},
+        { name: 'Complaints', icon: '◈', iconBg: '#f0fdf4', iconBorder: '#bbf7d0', pages: [
+          { name: 'Raise a Complaint', desc: 'Report room or common area issues like plumbing, electrical, etc.', tag: 'new' },
+          { name: 'My Complaints', desc: 'Track status of complaints you have submitted.', tag: 'new' },
+        ]},
+      ]},
+      { title: 'Transport', modules: [
+        { name: 'Bus & Travel', icon: '◈', iconBg: '#eff6ff', iconBorder: '#bfdbfe', pages: [
+          { name: 'My Bus Pass', desc: 'View your bus pass details, validity, and renewal status.', tag: 'new' },
+          { name: 'Apply / Renew Pass', desc: 'Submit a new bus pass application or renewal request.', tag: 'new' },
+          { name: 'Live Bus Tracking', desc: 'Real-time GPS location of your assigned bus.', tag: 'new' },
+          { name: 'Route & Schedule', desc: 'View your route\'s stops, schedule, and estimated arrival times.', tag: 'new' },
+        ]},
+      ]},
+      { title: 'Campus', modules: [
+        { name: 'Facilities & Booking', icon: '◈', iconBg: '#f5f3ff', iconBorder: '#ddd6fe', pages: [
+          { name: 'Book a Room / Lab', desc: 'Check availability and reserve study rooms or labs.', tag: 'new' },
+          { name: 'My Bookings', desc: 'View and cancel your upcoming facility reservations.', tag: 'new' },
+        ]},
+        { name: 'Parking', icon: '◈', iconBg: '#ecfdf5', iconBorder: '#a7f3d0', pages: [
+          { name: 'My Parking Pass', desc: 'Apply for or renew a student parking permit.', tag: 'new' },
+        ]},
+        { name: 'Noticeboard', icon: '◈', iconBg: '#fffbeb', iconBorder: '#fde68a', pages: [
+          { name: 'Announcements', desc: 'Campus-wide and hostel-specific notices and alerts.', tag: 'new' },
+        ]},
+      ]},
+    ]
+  },
+  {
+    id: 'maintenance', label: 'Maintenance Staff',
+    color: '#7c3aed', bg: '#f5f3ff', avatarColor: '#7c3aed', avatarBg: '#ede9fe',
+    sections: [
+      { title: 'My Work Portal', modules: [
+        { name: 'Dashboard', icon: '◈', iconBg: '#f5f3ff', iconBorder: '#ddd6fe', pages: [
+          { name: 'My Dashboard', desc: 'Assigned work orders, today\'s tasks, and pending completion approvals.', tag: 'new' },
+        ]},
+        { name: 'Work Orders', icon: '◈', iconBg: '#f0fdf4', iconBorder: '#bbf7d0', pages: [
+          { name: 'My Work Orders', desc: 'All open and in-progress work orders assigned to you.', tag: 'cims' },
+          { name: 'Update Work Status', desc: 'Mark tasks as in-progress or complete, with notes and photos.', tag: 'new' },
+          { name: 'Completed Work History', desc: 'Archive of all closed work orders with time logs.', tag: 'new' },
+        ]},
+        { name: 'Attendance & Leave', icon: '◈', iconBg: '#ecfdf5', iconBorder: '#a7f3d0', pages: [
+          { name: 'Mark Attendance', desc: 'Daily attendance check-in and check-out.', tag: 'new' },
+          { name: 'Leave Application', desc: 'Apply for leave and view approval status.', tag: 'new' },
+        ]},
+        { name: 'Inventory Access', icon: '◈', iconBg: '#fffbeb', iconBorder: '#fde68a', pages: [
+          { name: 'Request Materials', desc: 'Request tools or consumables required for assigned jobs.', tag: 'new' },
+          { name: 'My Material Log', desc: 'Track items checked out and returned for each work order.', tag: 'new' },
+        ]},
+      ]},
+    ]
+  },
+];
+
+function countPages(sections) {
+  return sections.reduce((a, s) => a + s.modules.reduce((b, m) => b + m.pages.length, 0), 0);
+}
+function countByTag(sections, tag) {
+  return sections.reduce((a, s) => a + s.modules.reduce((b, m) => b + m.pages.filter(p => p.tag === tag).length, 0), 0);
+}
+
+function buildTabs() {
+  const wrap = document.getElementById('tabs-wrap');
+  USERS.forEach((u, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (i === 0 ? ' active' : '');
+    btn.dataset.id = u.id;
+    const total = countPages(u.sections);
+    btn.innerHTML = `
+      <span class="tab-avatar" style="background:${u.avatarBg};color:${u.avatarColor}">${u.label[0]}</span>
+      ${u.label}
+      <span class="tab-count">${total}</span>
+    `;
+    btn.onclick = () => switchTab(u.id);
+    wrap.appendChild(btn);
+  });
+}
+
+function switchTab(id) {
+  document.querySelectorAll('.tab-btn').forEach(t => t.classList.toggle('active', t.dataset.id === id));
+  document.querySelectorAll('.portal-view').forEach(v => v.classList.toggle('active', v.dataset.id === id));
+}
+
+function buildViews() {
+  const main = document.getElementById('main-content');
+  USERS.forEach((u, ui) => {
+    const view = document.createElement('div');
+    view.className = 'portal-view' + (ui === 0 ? ' active' : '');
+    view.dataset.id = u.id;
+
+    const totalPages = countPages(u.sections);
+    const totalModules = u.sections.reduce((a, s) => a + s.modules.length, 0);
+    const cimsCount = countByTag(u.sections, 'cims');
+    const newCount = countByTag(u.sections, 'new');
+
+    let html = `
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-val">${u.sections.length}</div><div class="stat-lbl">Sections</div></div>
+        <div class="stat-card"><div class="stat-val">${totalModules}</div><div class="stat-lbl">Modules</div></div>
+        <div class="stat-card"><div class="stat-val">${totalPages}</div><div class="stat-lbl">Total Pages</div></div>
+        <div class="stat-card highlight-blue"><div class="stat-val">${cimsCount}</div><div class="stat-lbl">CIMS Pages</div></div>
+        <div class="stat-card highlight-green"><div class="stat-val">${newCount}</div><div class="stat-lbl">New Pages</div></div>
+      </div>
+      <div class="legend-row">
+        <strong>Tags:</strong>
+        <span class="legend-item"><span class="badge badge-cims">CIMS</span> From Campus Infrastructure System</span>
+        <span class="legend-item"><span class="badge badge-new">New</span> Added for end-user completeness</span>
+        <span class="legend-item"><span class="badge badge-shared">Shared</span> Cross-portal module</span>
+      </div>
+    `;
+
+    let cardCounter = 0;
+    u.sections.forEach(sec => {
+      html += `<div class="section-label">${sec.title}</div><div class="modules-grid">`;
+      sec.modules.forEach((mod) => {
+        const cardId = `card-${u.id}-${cardCounter++}`;
+        html += `<div class="module-card" id="${cardId}">
+          <div class="module-header" onclick="toggleCard(this)">
+            <div class="module-icon-wrap" style="background:${mod.iconBg};border-color:${mod.iconBorder}">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="2" y="2" width="5" height="5" rx="1.5" fill="${u.color}" opacity="0.7"/>
+                <rect x="9" y="2" width="5" height="5" rx="1.5" fill="${u.color}" opacity="0.4"/>
+                <rect x="2" y="9" width="5" height="5" rx="1.5" fill="${u.color}" opacity="0.4"/>
+                <rect x="9" y="9" width="5" height="5" rx="1.5" fill="${u.color}" opacity="0.7"/>
+              </svg>
+            </div>
+            <div class="module-info">
+              <div class="module-name">${mod.name}</div>
+              <div class="module-meta">${mod.pages.length} page${mod.pages.length !== 1 ? 's' : ''}</div>
+            </div>
+            <div class="chevron-icon">
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 2l4 4-4 4"/>
+              </svg>
+            </div>
+          </div>
+          <div class="module-pages">`;
+        mod.pages.forEach(p => {
+          const badge = p.tag === 'cims' ? '<span class="badge badge-cims">CIMS</span>' :
+                        p.tag === 'new'  ? '<span class="badge badge-new">New</span>' :
+                        p.tag === 'shared' ? '<span class="badge badge-shared">Shared</span>' : '';
+          html += `<div class="page-row">
+            <div class="page-dot"></div>
+            <div class="page-body">
+              <div class="page-name">${p.name}${badge}</div>
+              <div class="page-desc">${p.desc}</div>
+            </div>
+          </div>`;
+        });
+        html += `</div></div>`;
+      });
+      html += `</div>`;
+    });
+
+    view.innerHTML = html;
+    main.appendChild(view);
+  });
+}
+
+function toggleCard(headerEl) {
+  headerEl.closest('.module-card').classList.toggle('open');
+}
+
+buildTabs();
+buildViews();
+</script>
+</body>
+</html>
