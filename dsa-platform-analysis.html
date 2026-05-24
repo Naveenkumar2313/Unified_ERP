@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Platform Intelligence Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --card: #16161f;
+    --border: #1e1e2e;
+    --accent-green: #00ff88;
+    --accent-amber: #ffb300;
+    --accent-blue: #4d9fff;
+    --accent-red: #ff4d6d;
+    --accent-purple: #b16eff;
+    --text: #e8e8f0;
+    --muted: #6b6b85;
+    --dim: #3a3a50;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,136,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,136,0.02) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page-wrap { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* ── HEADER ── */
+  .header {
+    padding: 60px 0 40px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 64px;
+  }
+  .header-label {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: var(--accent-green);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 5vw, 56px);
+    font-weight: 800;
+    line-height: 1.05;
+    color: #fff;
+  }
+  .header h1 span {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    color: var(--accent-green);
+  }
+  .header-meta {
+    margin-top: 20px;
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+  .header-meta b { color: var(--accent-amber); }
+
+  /* ── SECTION TITLES ── */
+  .section { margin-bottom: 72px; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .section-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--accent-green);
+    background: rgba(0,255,136,0.08);
+    border: 1px solid rgba(0,255,136,0.2);
+    padding: 4px 10px;
+    border-radius: 3px;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  /* ── PLATFORM GRID ── */
+  .platform-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+  .platform-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .platform-card:hover { border-color: var(--dim); transform: translateY(-2px); }
+  .platform-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .platform-card.lc::before { background: linear-gradient(90deg, var(--accent-amber), transparent); }
+  .platform-card.nc::before { background: linear-gradient(90deg, var(--accent-green), transparent); }
+  .platform-card.ae::before { background: linear-gradient(90deg, var(--accent-blue), transparent); }
+  .platform-card.am::before { background: linear-gradient(90deg, var(--accent-purple), transparent); }
+  .platform-card.hr::before { background: linear-gradient(90deg, var(--accent-red), transparent); }
+  .platform-card.dg::before { background: linear-gradient(90deg, #ff9f00, transparent); }
+
+  .plat-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .plat-tagline { font-size: 11px; color: var(--muted); margin-bottom: 20px; }
+  .stat-row { display: flex; justify-content: space-between; margin-bottom: 12px; align-items: baseline; }
+  .stat-label { font-size: 11px; color: var(--muted); letter-spacing: 0.05em; }
+  .stat-val { font-size: 15px; color: var(--text); font-weight: 500; }
+  .stat-val.big { font-size: 22px; font-family: 'Syne', sans-serif; font-weight: 700; }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+  /* ── DIFFICULTY BARS ── */
+  .diff-bar-wrap { margin: 16px 0; }
+  .diff-bar-label { font-size: 10px; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 8px; text-transform: uppercase; }
+  .diff-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .diff-tag { font-size: 10px; width: 46px; flex-shrink: 0; }
+  .diff-tag.e { color: #00cc6a; }
+  .diff-tag.m { color: var(--accent-amber); }
+  .diff-tag.h { color: var(--accent-red); }
+  .bar-track { flex: 1; height: 4px; background: var(--dim); border-radius: 2px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 2px; }
+  .bar-fill.e { background: #00cc6a; }
+  .bar-fill.m { background: var(--accent-amber); }
+  .bar-fill.h { background: var(--accent-red); }
+  .diff-count { font-size: 11px; color: var(--muted); width: 36px; text-align: right; flex-shrink: 0; }
+
+  /* ── PATTERNS TABLE ── */
+  .patterns-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .pattern-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+  }
+  .pattern-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: #fff;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pattern-name .dot {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--accent-green); flex-shrink: 0;
+  }
+  .pattern-stats { display: flex; gap: 16px; flex-wrap: wrap; }
+  .p-stat { font-size: 11px; color: var(--muted); }
+  .p-stat b { color: var(--text); }
+  .p-stat span { color: var(--accent-amber); }
+
+  /* ── PRICING TABLE ── */
+  .pricing-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+  .pricing-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .pricing-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .pricing-platform { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px; color: #fff; }
+  .pricing-model-tag {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    padding: 3px 8px;
+    border-radius: 3px;
+    text-transform: uppercase;
+  }
+  .tag-b2c { background: rgba(0,255,136,0.1); color: var(--accent-green); border: 1px solid rgba(0,255,136,0.2); }
+  .tag-b2b { background: rgba(77,159,255,0.1); color: var(--accent-blue); border: 1px solid rgba(77,159,255,0.2); }
+  .tag-dual { background: rgba(177,110,255,0.1); color: var(--accent-purple); border: 1px solid rgba(177,110,255,0.2); }
+
+  .pricing-tiers { padding: 20px 24px; }
+  .tier-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .tier-row:last-child { border-bottom: none; }
+  .tier-name { font-size: 13px; color: var(--text); }
+  .tier-price { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; }
+  .tier-price.free { color: var(--accent-green); }
+  .tier-price.paid { color: var(--accent-amber); }
+  .tier-price.enterprise { color: var(--accent-blue); }
+
+  .pricing-perks { padding: 0 24px 20px; }
+  .perk-item {
+    font-size: 11px;
+    color: var(--muted);
+    padding: 4px 0;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .perk-item::before { content: '→'; color: var(--accent-green); flex-shrink: 0; margin-top: 1px; }
+
+  /* ── STRATEGY SECTION ── */
+  .strategy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+  .strategy-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+  }
+  .strategy-phase {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--accent-green);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .strategy-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: #fff;
+    margin-bottom: 12px;
+  }
+  .strategy-body { font-size: 12px; color: var(--muted); line-height: 1.7; }
+  .strategy-body b { color: var(--text); }
+  .strategy-metric {
+    margin-top: 16px;
+    padding: 12px;
+    background: rgba(0,255,136,0.04);
+    border: 1px solid rgba(0,255,136,0.1);
+    border-radius: 4px;
+    font-size: 12px;
+    color: var(--accent-green);
+  }
+
+  /* ── COMPARISON TABLE ── */
+  .cmp-table-wrap { overflow-x: auto; }
+  .cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    min-width: 700px;
+  }
+  .cmp-table th {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .cmp-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--text);
+    vertical-align: top;
+  }
+  .cmp-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .cmp-table td:first-child { font-family: 'Syne', sans-serif; font-weight: 700; color: #fff; }
+  .yes { color: var(--accent-green); }
+  .no { color: var(--dim); }
+  .partial { color: var(--accent-amber); }
+
+  /* ── INSIGHT BOX ── */
+  .insight {
+    background: rgba(0,255,136,0.04);
+    border: 1px solid rgba(0,255,136,0.15);
+    border-left: 3px solid var(--accent-green);
+    border-radius: 0 8px 8px 0;
+    padding: 20px 24px;
+    margin: 24px 0;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .insight b { color: var(--accent-green); }
+  .insight-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; color: var(--accent-green); margin-bottom: 8px; letter-spacing: 0.05em; }
+
+  /* ── REVENUE MODEL ── */
+  .revenue-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media(max-width: 640px) { .revenue-grid { grid-template-columns: 1fr; } }
+  .revenue-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+  }
+  .revenue-icon { font-size: 28px; margin-bottom: 12px; }
+  .revenue-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .revenue-desc { font-size: 12px; color: var(--muted); line-height: 1.7; }
+  .revenue-examples { margin-top: 12px; }
+  .ex-chip {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 8px;
+    background: var(--border);
+    border-radius: 3px;
+    color: var(--muted);
+    margin: 2px;
+  }
+
+  /* ── YOUR PLAN SECTION ── */
+  .your-plan {
+    background: linear-gradient(135deg, rgba(0,255,136,0.06), rgba(0,255,136,0.01));
+    border: 1px solid rgba(0,255,136,0.2);
+    border-radius: 12px;
+    padding: 40px;
+    margin-top: 40px;
+  }
+  .your-plan h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .your-plan > p { font-size: 13px; color: var(--muted); margin-bottom: 32px; }
+
+  .roadmap { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .roadmap-step {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    position: relative;
+  }
+  .step-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 36px;
+    color: rgba(0,255,136,0.1);
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    line-height: 1;
+  }
+  .step-label { font-size: 10px; letter-spacing: 0.15em; color: var(--accent-green); text-transform: uppercase; margin-bottom: 6px; }
+  .step-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; color: #fff; margin-bottom: 8px; }
+  .step-body { font-size: 11px; color: var(--muted); line-height: 1.7; }
+
+  /* ── FOOTER ── */
+  .footer {
+    margin-top: 80px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--dim);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: gap;
+  }
+
+  /* NAV */
+  .toc {
+    position: sticky;
+    top: 24px;
+    display: none;
+  }
+
+  /* scroll reveal */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.5s, transform 0.5s;
+  }
+  .fade-in.visible { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- HEADER -->
+  <header class="header fade-in">
+    <div class="header-label">— Competitive Intelligence Report —</div>
+    <h1>DSA Platform<br><span>Landscape Analysis</span></h1>
+    <div class="header-meta">
+      <span>Platforms covered: <b>6</b></span>
+      <span>Algorithms mapped: <b>20+</b></span>
+      <span>Monetization models: <b>4</b></span>
+      <span>Updated: <b>May 2025</b></span>
+    </div>
+  </header>
+
+  <!-- SECTION 1: Platform Overview -->
+  <section class="section fade-in">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2 class="section-title">Platform Overview & Problem Volume</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="platform-grid">
+
+      <!-- LeetCode -->
+      <div class="platform-card lc">
+        <div class="plat-name">LeetCode</div>
+        <div class="plat-tagline">Industry standard · Volume-first · Interview gold mine</div>
+        <div class="stat-row">
+          <span class="stat-label">Total Problems</span>
+          <span class="stat-val big" style="color:var(--accent-amber)">3,600+</span>
+        </div>
+        <hr class="divider">
+        <div class="diff-bar-wrap">
+          <div class="diff-bar-label">Difficulty breakdown (approx.)</div>
+          <div class="diff-row"><span class="diff-tag e">Easy</span><div class="bar-track"><div class="bar-fill e" style="width:32%"></div></div><span class="diff-count">~860</span></div>
+          <div class="diff-row"><span class="diff-tag m">Medium</span><div class="bar-track"><div class="bar-fill m" style="width:52%"></div></div><span class="diff-count">~1,900</span></div>
+          <div class="diff-row"><span class="diff-tag h">Hard</span><div class="bar-track"><div class="bar-fill h" style="width:23%"></div></div><span class="diff-count">~840</span></div>
+        </div>
+        <hr class="divider">
+        <div class="stat-row"><span class="stat-label">Topic Tags</span><span class="stat-val">50+</span></div>
+        <div class="stat-row"><span class="stat-label">Top tag (Array)</span><span class="stat-val">1,142 problems</span></div>
+        <div class="stat-row"><span class="stat-label">2nd (String)</span><span class="stat-val">549 problems</span></div>
+        <div class="stat-row"><span class="stat-label">Company Question Lists</span><span class="stat-val">~200 (premium)</span></div>
+        <div class="stat-row"><span class="stat-label">Languages</span><span class="stat-val">20+</span></div>
+      </div>
+
+      <!-- NeetCode -->
+      <div class="platform-card nc">
+        <div class="plat-name">NeetCode</div>
+        <div class="plat-tagline">Structured roadmaps · Video-first · Curated precision</div>
+        <div class="stat-row">
+          <span class="stat-label">Curated Problems</span>
+          <span class="stat-val big" style="color:var(--accent-green)">~300</span>
+        </div>
+        <hr class="divider">
+        <div class="diff-bar-wrap">
+          <div class="diff-bar-label">Core lists</div>
+          <div class="diff-row"><span class="diff-tag e" style="width:72px;font-size:10px">NeetCode 75</span><div class="bar-track"><div class="bar-fill e" style="width:25%"></div></div><span class="diff-count">75</span></div>
+          <div class="diff-row"><span class="diff-tag m" style="width:72px;font-size:10px">NC 150</span><div class="bar-track"><div class="bar-fill m" style="width:50%"></div></div><span class="diff-count">150</span></div>
+          <div class="diff-row"><span class="diff-tag h" style="width:72px;font-size:10px">NC 250</span><div class="bar-track"><div class="bar-fill h" style="width:83%"></div></div><span class="diff-count">250</span></div>
+        </div>
+        <hr class="divider">
+        <div class="stat-row"><span class="stat-label">Video Explanations</span><span class="stat-val">300+ (YouTube)</span></div>
+        <div class="stat-row"><span class="stat-label">Roadmap Topics</span><span class="stat-val">19 categories</span></div>
+        <div class="stat-row"><span class="stat-label">Platform Own IDE</span><span class="stat-val">Yes (Pro)</span></div>
+        <div class="stat-row"><span class="stat-label">Languages</span><span class="stat-val">Python, Java, C++, JS</span></div>
+      </div>
+
+      <!-- AlgoExpert -->
+      <div class="platform-card ae">
+        <div class="plat-name">AlgoExpert</div>
+        <div class="plat-tagline">Premium quality · Bundled domains · High polish</div>
+        <div class="stat-row">
+          <span class="stat-label">Total Problems</span>
+          <span class="stat-val big" style="color:var(--accent-blue)">160</span>
+        </div>
+        <hr class="divider">
+        <div class="diff-bar-wrap">
+          <div class="diff-bar-label">By module</div>
+          <div class="diff-row"><span class="diff-tag e" style="width:72px;font-size:10px">AlgoExpert</span><div class="bar-track"><div class="bar-fill e" style="width:53%"></div></div><span class="diff-count">160</span></div>
+          <div class="diff-row"><span class="diff-tag m" style="width:72px;font-size:10px">SystemsExpert</span><div class="bar-track"><div class="bar-fill m" style="width:30%"></div></div><span class="diff-count">~40 qs</span></div>
+          <div class="diff-row"><span class="diff-tag h" style="width:72px;font-size:10px">MLExpert</span><div class="bar-track"><div class="bar-fill h" style="width:20%"></div></div><span class="diff-count">add-on</span></div>
+        </div>
+        <hr class="divider">
+        <div class="stat-row"><span class="stat-label">Video Hours</span><span class="stat-val">70+ hrs</span></div>
+        <div class="stat-row"><span class="stat-label">Integrated IDE</span><span class="stat-val">Yes (in-browser)</span></div>
+        <div class="stat-row"><span class="stat-label">Languages</span><span class="stat-val">9</span></div>
+        <div class="stat-row"><span class="stat-label">Full Bundle</span><span class="stat-val">Algo+Sys+ML+FE</span></div>
+      </div>
+
+      <!-- AlgoMonster -->
+      <div class="platform-card am">
+        <div class="plat-name">AlgoMonster</div>
+        <div class="plat-tagline">Pattern-first · Text-based · One-time lifetime option</div>
+        <div class="stat-row">
+          <span class="stat-label">Total Problems</span>
+          <span class="stat-val big" style="color:var(--accent-purple)">231</span>
+        </div>
+        <hr class="divider">
+        <div class="stat-row"><span class="stat-label">Core Patterns</span><span class="stat-val">14 master patterns</span></div>
+        <div class="stat-row"><span class="stat-label">Format</span><span class="stat-val">Text + diagrams</span></div>
+        <div class="stat-row"><span class="stat-label">System Design</span><span class="stat-val">Basic (included)</span></div>
+        <div class="stat-row"><span class="stat-label">Behavioral Prep</span><span class="stat-val">Basic (included)</span></div>
+        <div class="stat-row"><span class="stat-label">Lifetime Plan</span><span class="stat-val">$459 one-time</span></div>
+      </div>
+
+      <!-- HackerRank -->
+      <div class="platform-card hr">
+        <div class="plat-name">HackerRank</div>
+        <div class="plat-tagline">B2B hiring focus · 10M devs · Certification badges</div>
+        <div class="stat-row">
+          <span class="stat-label">Problems (approx.)</span>
+          <span class="stat-val big" style="color:var(--accent-red)">2,000+</span>
+        </div>
+        <hr class="divider">
+        <div class="stat-row"><span class="stat-label">Skill Domains</span><span class="stat-val">Algorithms, SQL, FE, ML, Linux</span></div>
+        <div class="stat-row"><span class="stat-label">Certifications</span><span class="stat-val">Yes (free)</span></div>
+        <div class="stat-row"><span class="stat-label">Daily Assessments</span><span class="stat-val">172,800 processed</span></div>
+        <div class="stat-row"><span class="stat-label">Primary Revenue</span><span class="stat-val">B2B enterprise hiring</span></div>
+        <div class="stat-row"><span class="stat-label">Languages</span><span class="stat-val">30+</span></div>
+      </div>
+
+      <!-- DesignGurus -->
+      <div class="platform-card dg">
+        <div class="plat-name">DesignGurus / Educative</div>
+        <div class="plat-tagline">Course-based · Pattern groups · Text + code</div>
+        <div class="stat-row">
+          <span class="stat-label">Courses / Problems</span>
+          <span class="stat-val big" style="color:#ff9f00">700+</span>
+        </div>
+        <hr class="divider">
+        <div class="stat-row"><span class="stat-label">Pattern Courses</span><span class="stat-val">Grokking series (14+ courses)</span></div>
+        <div class="stat-row"><span class="stat-label">Top Course</span><span class="stat-val">Grokking the Coding Interview</span></div>
+        <div class="stat-row"><span class="stat-label">Format</span><span class="stat-val">Text-first, runnable code</span></div>
+        <div class="stat-row"><span class="stat-label">System Design</span><span class="stat-val">Yes (full course)</span></div>
+        <div class="stat-row"><span class="stat-label">Annual</span><span class="stat-val">$199/yr</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SECTION 2: Algorithm/Pattern Coverage -->
+  <section class="section fade-in">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2 class="section-title">Pattern & Algorithm Coverage (Industry Standard)</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="insight">
+      <div class="insight-title">⚡ Key Finding</div>
+      Research across FAANG interview data shows that <b>~87% of coding interview questions map to 10–12 core patterns</b>. Platforms compete on how well they teach these patterns — not just raw problem volume. On LeetCode, Array alone has 1,142 problems; String has 549. The top pattern for each major platform averages 40–80 problems per pattern.
+    </div>
+
+    <div class="patterns-grid">
+      <div class="pattern-card"><div class="pattern-name"><span class="dot"></span>Arrays & Hashing</div><div class="pattern-stats"><div class="p-stat">LeetCode: <b>1,142</b> problems</div><div class="p-stat">NC 150: <span>9 problems</span></div><div class="p-stat">AlgoExpert: <span>~18 problems</span></div></div></div>
+      <div class="pattern-card"><div class="pattern-name"><span class="dot"></span>Two Pointers</div><div class="pattern-stats"><div class="p-stat">LeetCode: <b>~200</b> problems</div><div class="p-stat">NC 150: <span>5 problems</span></div><div class="p-stat">AlgoMonster: <span>key pattern</span></div></div></div>
+      <div class="pattern-card"><div class="pattern-name"><span class="dot"></span>Sliding Window</div><div class="pattern-stats"><div class="p-stat">LeetCode: <b>~250</b> problems</div><div class="p-stat">NC 150: <span>6 problems</span></div><div class="p-stat">Grokking: <span>dedicated course</span></div></div></div>
+      <div class="pattern-card"><div class="pattern-name"><span class="dot"></span>Stacks & Queues</div><div class="pattern-stats"><div class="p-stat">LeetCode: <b>~180</b> problems</div><div class="p-stat">NC 150: <span>7 problems</span></div><div class="p-stat">AlgoExpert: <span>~12 problems</span></div></div></div>
+      <div class="pattern-card"><div class="pattern-name"><span class="dot"></span>Binary Search</div><div class="pattern-stats"><div class="p-stat">LeetCode: <b>~400+</b> problems</div><div class="p-stat">NC 150: <span>7 problems</span></div><div class="p-stat">AlgoMonster: <span>key pattern</span></div></div></div>
+      <div class="pattern-card"><div class="pattern-name"><span class="dot"></span>Linked Lists</div><div class="pattern-stats"><div class="p-stat">LeetCode: <b>~200</b> problems</div><div class="p-stat">NC 150: <span>11 problems</span></div><div class="p-stat">Blind 75: <span>6 problems</span></div></div></div>
+      <div class="pattern-card"><div class="pattern-name"><span class="dot"></span>Trees (BT / BST)</div><div class="pattern-stats"><div class="p-stat">LeetCode: <b>~600+</b> problems</div><div class="p-stat">NC 150: <span>15 problems</span></div><div class="p-stat">AlgoExpert: <span>~22 problems</span></div></div></div>
+      <div class="pattern-card"><div class="pattern-name"><span class="dot"></span>Graphs (DFS/BFS)</div><div class="pattern-stats"><div class="p-stat">LeetCode: <b>~500+</b> problems</div><div class="p-stat">NC 150: <span>13 problems</span></div><div class="p-stat">Grokking: <span>dedicated course</span></div></div></div>
+      <div class="pattern-card"><div class="pattern-name"><span class="dot"></span>Dynamic Programming</div><div class="pattern-stats"><div class="p-stat">LeetCode: <b>~500+</b> problems</div><div class="p-stat">NC 150: <span>17 problems</span></div><div class="p-stat">Blind 75: <span>11 problems</span></div></div></div>
+      <div class="pattern-card"><div class="pattern-name"><span class="dot"></span>Heaps / Priority Queue</div><div class="pattern-stats"><div class="p-stat">LeetCode: <b>~200</b> problems</div><div class="p-stat">NC 150: <span>7 problems</span></div><div class="p-stat">AlgoMonster: <span>key pattern</span></div></div></div>
+      <div class="pattern-card"><div class="pattern-name"><span class="dot"></span>Backtracking</div><div class="pattern-stats"><div class="p-stat">LeetCode: <b>~150</b> problems</div><div class="p-stat">NC 150: <span>9 problems</span></div><div class="p-stat">AlgoExpert: <span>~10 problems</span></div></div></div>
+      <div class="pattern-card"><div class="pattern-name"><span class="dot"></span>Greedy Algorithms</div><div class="pattern-stats"><div class="p-stat">LeetCode: <b>~200</b> problems</div><div class="p-stat">NC 150: <span>8 problems</span></div><div class="p-stat">Grokking: <span>included</span></div></div></div>
+      <div class="pattern-card"><div class="pattern-name"><span class="dot"></span>Bit Manipulation</div><div class="pattern-stats"><div class="p-stat">LeetCode: <b>~150</b> problems</div><div class="p-stat">NC 150: <span>7 problems</span></div><div class="p-stat">AlgoExpert: <span>~6 problems</span></div></div></div>
+      <div class="pattern-card"><div class="pattern-name"><span class="dot"></span>Intervals & Merging</div><div class="pattern-stats"><div class="p-stat">LeetCode: <b>~80</b> problems</div><div class="p-stat">NC 150: <span>6 problems</span></div><div class="p-stat">Grokking: <span>dedicated section</span></div></div></div>
+      <div class="pattern-card"><div class="pattern-name"><span class="dot"></span>Math & Geometry</div><div class="pattern-stats"><div class="p-stat">LeetCode: <b>~300</b> problems</div><div class="p-stat">NC 150: <span>8 problems</span></div><div class="p-stat">AlgoExpert: <span>~8 problems</span></div></div></div>
+      <div class="pattern-card"><div class="pattern-name"><span class="dot" style="background:var(--accent-amber)"></span>Trie</div><div class="pattern-stats"><div class="p-stat">LeetCode: <b>~60</b> problems</div><div class="p-stat">NC 150: <span>3 problems</span></div><div class="p-stat">AlgoExpert: <span>~4 problems</span></div></div></div>
+    </div>
+
+    <div class="insight" style="margin-top:24px;border-color:rgba(255,179,0,0.2);background:rgba(255,179,0,0.04);">
+      <div class="insight-title" style="color:var(--accent-amber)">📊 How Many Per Pattern?</div>
+      <b>Curated platforms (NeetCode, AlgoExpert)</b> target 5–20 problems per pattern — just enough to build a solid mental model. <b>LeetCode</b> lists 100–1000+ per tag. The sweet spot for a new platform is <b>8–15 hand-picked problems per pattern</b>, with at least one Easy, several Mediums, and one Hard representative. 20 patterns × 10 problems = <b>200 core problems</b> — that's Our v1 target.
+    </div>
+  </section>
+
+  <!-- SECTION 3: Feature Comparison -->
+  <section class="section fade-in">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2 class="section-title">Feature Comparison Matrix</h2>
+      <div class="section-line"></div>
+    </div>
+    <div class="cmp-table-wrap">
+      <table class="cmp-table">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>LeetCode</th>
+            <th>NeetCode</th>
+            <th>AlgoExpert</th>
+            <th>AlgoMonster</th>
+            <th>HackerRank</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>In-browser code execution</td><td class="yes">✓ Yes</td><td class="yes">✓ Pro</td><td class="yes">✓ Yes</td><td class="partial">~ Basic</td><td class="yes">✓ Yes</td></tr>
+          <tr><td>Video solutions</td><td class="no">✗ None</td><td class="yes">✓ Extensive</td><td class="yes">✓ 70+ hrs</td><td class="no">✗ None</td><td class="no">✗ None</td></tr>
+          <tr><td>Pattern-based roadmap</td><td class="partial">~ Tags only</td><td class="yes">✓ Yes</td><td class="partial">~ Partial</td><td class="yes">✓ Core focus</td><td class="partial">~ Tracks</td></tr>
+          <tr><td>Company-specific questions</td><td class="yes">✓ Premium</td><td class="no">✗ No</td><td class="no">✗ No</td><td class="no">✗ No</td><td class="no">✗ No</td></tr>
+          <tr><td>Hints / guided walkthrough</td><td class="no">✗ No</td><td class="partial">~ Video</td><td class="yes">✓ Step hints</td><td class="yes">✓ Yes</td><td class="no">✗ No</td></tr>
+          <tr><td>System design content</td><td class="no">✗ No</td><td class="partial">~ Basic (Pro)</td><td class="yes">✓ Add-on</td><td class="partial">~ Basic</td><td class="no">✗ No</td></tr>
+          <tr><td>Certifications</td><td class="no">✗ No</td><td class="no">✗ No</td><td class="no">✗ No</td><td class="no">✗ No</td><td class="yes">✓ Yes (free)</td></tr>
+          <tr><td>Mock interviews</td><td class="yes">✓ Premium</td><td class="partial">~ Limited</td><td class="partial">~ Simulated</td><td class="no">✗ No</td><td class="yes">✓ Yes</td></tr>
+          <tr><td>Contests / timed challenges</td><td class="yes">✓ Weekly</td><td class="no">✗ No</td><td class="no">✗ No</td><td class="no">✗ No</td><td class="yes">✓ Yes</td></tr>
+          <tr><td>Progress tracking</td><td class="yes">✓ Yes</td><td class="yes">✓ Yes</td><td class="yes">✓ Yes</td><td class="yes">✓ Yes</td><td class="yes">✓ Yes</td></tr>
+          <tr><td>Discussion forums</td><td class="yes">✓ Excellent</td><td class="partial">~ Limited</td><td class="partial">~ Basic</td><td class="no">✗ No</td><td class="partial">~ Yes</td></tr>
+          <tr><td>B2B / Hiring tools</td><td class="no">✗ No</td><td class="no">✗ No</td><td class="no">✗ No</td><td class="no">✗ No</td><td class="yes">✓ Core product</td></tr>
+          <tr><td>Lifetime plan</td><td class="no">✗ No</td><td class="yes">✓ $219</td><td class="no">✗ No</td><td class="yes">✓ $459</td><td class="no">✗ No</td></tr>
+          <tr><td>Free tier quality</td><td class="yes">✓ Good</td><td class="yes">✓ Excellent</td><td class="no">✗ Minimal</td><td class="partial">~ Limited</td><td class="yes">✓ Good</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 4: Monetization Models -->
+  <section class="section fade-in">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2 class="section-title">Monetization Models Deep Dive</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="pricing-grid">
+
+      <!-- LeetCode -->
+      <div class="pricing-card">
+        <div class="pricing-header">
+          <div>
+            <div class="pricing-platform">LeetCode</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">Freemium + Premium subscription</div>
+          </div>
+          <span class="pricing-model-tag tag-b2c">B2C</span>
+        </div>
+        <div class="pricing-tiers">
+          <div class="tier-row"><span class="tier-name">Free</span><span class="tier-price free">$0</span></div>
+          <div class="tier-row"><span class="tier-name">Premium Monthly</span><span class="tier-price paid">$35 / mo</span></div>
+          <div class="tier-row"><span class="tier-name">Premium Annual</span><span class="tier-price paid">$159 / yr</span></div>
+        </div>
+        <div class="pricing-perks">
+          <div class="perk-item">300+ premium-only problems</div>
+          <div class="perk-item">Company-specific question lists (Google, Meta, Amazon etc.)</div>
+          <div class="perk-item">Premium mock interviews</div>
+          <div class="perk-item">Advanced contest features</div>
+          <div class="perk-item">Autocomplete & debug tools</div>
+          <div class="perk-item">Student / seasonal discounts (~$30 off)</div>
+        </div>
+      </div>
+
+      <!-- NeetCode -->
+      <div class="pricing-card">
+        <div class="pricing-header">
+          <div>
+            <div class="pricing-platform">NeetCode</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">Free content + Pro upgrade</div>
+          </div>
+          <span class="pricing-model-tag tag-b2c">B2C</span>
+        </div>
+        <div class="pricing-tiers">
+          <div class="tier-row"><span class="tier-name">Free</span><span class="tier-price free">$0 (excellent)</span></div>
+          <div class="tier-row"><span class="tier-name">Pro Annual</span><span class="tier-price paid">$119 / yr</span></div>
+          <div class="tier-row"><span class="tier-name">Pro Lifetime</span><span class="tier-price paid">$219 one-time</span></div>
+        </div>
+        <div class="pricing-perks">
+          <div class="perk-item">Free: 300 video solutions on YouTube + full roadmap access</div>
+          <div class="perk-item">Pro: in-browser IDE with 9 language support</div>
+          <div class="perk-item">Pro: AI hints and guided walkthroughs</div>
+          <div class="perk-item">Pro: system design section</div>
+          <div class="perk-item">Lifetime plan — strong hook for early adopters</div>
+        </div>
+      </div>
+
+      <!-- AlgoExpert -->
+      <div class="pricing-card">
+        <div class="pricing-header">
+          <div>
+            <div class="pricing-platform">AlgoExpert</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">Module bundles · No lifetime</div>
+          </div>
+          <span class="pricing-model-tag tag-b2c">B2C</span>
+        </div>
+        <div class="pricing-tiers">
+          <div class="tier-row"><span class="tier-name">AlgoExpert only</span><span class="tier-price paid">$99 / yr</span></div>
+          <div class="tier-row"><span class="tier-name">+ SystemsExpert</span><span class="tier-price paid">$148+ / yr</span></div>
+          <div class="tier-row"><span class="tier-name">Full Bundle (4 modules)</span><span class="tier-price paid">$199 / yr</span></div>
+        </div>
+        <div class="pricing-perks">
+          <div class="perk-item">160 curated coding problems with video solutions</div>
+          <div class="perk-item">Integrated IDE across 9 languages</div>
+          <div class="perk-item">SystemsExpert: system design video course</div>
+          <div class="perk-item">MLExpert + FrontendExpert: add-on modules</div>
+          <div class="perk-item">Upsell strategy: buy base, upgrade to bundle</div>
+        </div>
+      </div>
+
+      <!-- AlgoMonster -->
+      <div class="pricing-card">
+        <div class="pricing-header">
+          <div>
+            <div class="pricing-platform">AlgoMonster</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">Subscription + Lifetime option</div>
+          </div>
+          <span class="pricing-model-tag tag-b2c">B2C</span>
+        </div>
+        <div class="pricing-tiers">
+          <div class="tier-row"><span class="tier-name">Annual</span><span class="tier-price paid">$119 – $299 / yr</span></div>
+          <div class="tier-row"><span class="tier-name">Lifetime</span><span class="tier-price paid">$459 one-time</span></div>
+        </div>
+        <div class="pricing-perks">
+          <div class="perk-item">231 problems organized by pattern</div>
+          <div class="perk-item">14 core patterns fully explained</div>
+          <div class="perk-item">System design + behavioral basics included</div>
+          <div class="perk-item">All-in-one: no add-on upsells</div>
+          <div class="perk-item">Lifetime plan converts price-sensitive users</div>
+        </div>
+      </div>
+
+      <!-- HackerRank -->
+      <div class="pricing-card">
+        <div class="pricing-header">
+          <div>
+            <div class="pricing-platform">HackerRank</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">Free for devs · B2B enterprise core</div>
+          </div>
+          <span class="pricing-model-tag tag-b2b">B2B</span>
+        </div>
+        <div class="pricing-tiers">
+          <div class="tier-row"><span class="tier-name">Developer (user)</span><span class="tier-price free">$0 forever</span></div>
+          <div class="tier-row"><span class="tier-name">Team / Startup</span><span class="tier-price enterprise">~$249 / mo</span></div>
+          <div class="tier-row"><span class="tier-name">Enterprise</span><span class="tier-price enterprise">Custom quote</span></div>
+        </div>
+        <div class="pricing-perks">
+          <div class="perk-item">Revenue from companies, NOT individual users</div>
+          <div class="perk-item">Assessment platform for technical hiring ($221M revenue 2024)</div>
+          <div class="perk-item">2,500+ enterprise clients globally</div>
+          <div class="perk-item">172,800 daily code assessments processed</div>
+          <div class="perk-item">Certifications drive developer engagement (free bait)</div>
+          <div class="perk-item">ATS integrations = B2B stickiness</div>
+        </div>
+      </div>
+
+      <!-- Codewars -->
+      <div class="pricing-card">
+        <div class="pricing-header">
+          <div>
+            <div class="pricing-platform">Codewars</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">Community katas + Red premium</div>
+          </div>
+          <span class="pricing-model-tag tag-dual">Dual</span>
+        </div>
+        <div class="pricing-tiers">
+          <div class="tier-row"><span class="tier-name">Free</span><span class="tier-price free">$0</span></div>
+          <div class="tier-row"><span class="tier-name">Red (Monthly)</span><span class="tier-price paid">$5 / mo</span></div>
+          <div class="tier-row"><span class="tier-name">Red (Semi-Annual)</span><span class="tier-price paid">$24 / 6mo</span></div>
+          <div class="tier-row"><span class="tier-name">Red (Annual)</span><span class="tier-price paid">$40 / yr</span></div>
+        </div>
+        <div class="pricing-perks">
+          <div class="perk-item">Ad-free experience (Red tier)</div>
+          <div class="perk-item">Enhanced stats and performance comparisons</div>
+          <div class="perk-item">Early beta feature access</div>
+          <div class="perk-item">Special profile badge (gamification hook)</div>
+          <div class="perk-item">55+ programming languages — breadth over depth</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SECTION 5: Revenue Models -->
+  <section class="section fade-in">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <h2 class="section-title">Revenue Model Archetypes</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="revenue-grid">
+      <div class="revenue-card">
+        <div class="revenue-icon">🔒</div>
+        <div class="revenue-title">Freemium Content Lock</div>
+        <div class="revenue-desc">Most problems free. A gated subset (premium problems, company tags, solutions) requires subscription. Works when free tier is genuinely valuable — users trust the platform before paying.</div>
+        <div class="revenue-examples">
+          <span class="ex-chip">LeetCode</span>
+          <span class="ex-chip">NeetCode</span>
+        </div>
+      </div>
+      <div class="revenue-card">
+        <div class="revenue-icon">📦</div>
+        <div class="revenue-title">Module Bundle Upsell</div>
+        <div class="revenue-desc">Entry product is affordable. Additional domains (System Design, ML, Frontend) are sold as add-ons or bundles. Each module expands LTV without overwhelming new users.</div>
+        <div class="revenue-examples">
+          <span class="ex-chip">AlgoExpert</span>
+          <span class="ex-chip">DesignGurus</span>
+        </div>
+      </div>
+      <div class="revenue-card">
+        <div class="revenue-icon">♾️</div>
+        <div class="revenue-title">Lifetime Deal</div>
+        <div class="revenue-desc">One-time payment converts price-sensitive or long-term users. Strong for bootstrapped platforms. Creates upfront cash but requires ongoing content updates to justify. Popular with students.</div>
+        <div class="revenue-examples">
+          <span class="ex-chip">NeetCode ($219)</span>
+          <span class="ex-chip">AlgoMonster ($459)</span>
+        </div>
+      </div>
+      <div class="revenue-card">
+        <div class="revenue-icon">🏢</div>
+        <div class="revenue-title">B2B Enterprise Hiring</div>
+        <div class="revenue-desc">Platform is free for developers; companies pay for assessment/screening tools. Massive revenue ceiling (HackerRank: $221M in 2024). Requires large developer base as a network effect moat.</div>
+        <div class="revenue-examples">
+          <span class="ex-chip">HackerRank</span>
+          <span class="ex-chip">Coderbyte</span>
+          <span class="ex-chip">CoderPad</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: Your Platform Strategy -->
+  <section class="section fade-in">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <h2 class="section-title">Our Platform — Recommended Strategy</h2>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="insight" style="border-color:rgba(77,159,255,0.2);background:rgba(77,159,255,0.04);">
+      <div class="insight-title" style="color:var(--accent-blue)">🎯 Our Positioning Opportunity</div>
+      Every major platform has a blind spot. LeetCode has <b>volume but no teaching</b>. NeetCode has <b>teaching but no interactive sim</b>. AlgoExpert has <b>polish but tiny library</b>. HackerRank is <b>B2B first</b>. Our gap: <b>a platform that combines pattern-based teaching with a live visualizer/simulator</b> — showing algorithms running step-by-step in the browser. No major platform does this well. That's Our wedge.
+    </div>
+
+    <div class="roadmap">
+      <div class="roadmap-step">
+        <div class="step-num">01</div>
+        <div class="step-label">Content Strategy</div>
+        <div class="step-title">Start with 200 curated problems</div>
+        <div class="step-body">Pick <b>20 core patterns</b>, 10 problems each (2 Easy, 6 Medium, 2 Hard). Cover all top patterns from the NC 150 list. Quality over quantity — write your own clean editorial for each problem.</div>
+      </div>
+      <div class="roadmap-step">
+        <div class="step-num">02</div>
+        <div class="step-label">Differentiation</div>
+        <div class="step-title">Algorithm visualizer per problem</div>
+        <div class="step-body">Leverage your simulation background. For each problem, show a <b>step-by-step visual execution</b> of the optimal algorithm. Sliding window animating over the array. Tree traversal lighting up nodes. This is Our #1 moat.</div>
+      </div>
+      <div class="roadmap-step">
+        <div class="step-num">03</div>
+        <div class="step-label">Free Tier</div>
+        <div class="step-title">Make free tier genuinely good</div>
+        <div class="step-body">At least <b>60–70% of problems free</b>. Full roadmap visible. Visualizer on Easy/Medium problems free. Lock: Hard problems, detailed hints, AI assistant, company tags, and mock interview mode.</div>
+      </div>
+      <div class="roadmap-step">
+        <div class="step-num">04</div>
+        <div class="step-label">Monetization</div>
+        <div class="step-title">Three-tier pricing</div>
+        <div class="step-body"><b>Free</b> — core problems + basic visualizer.<br><b>Pro ($8–10/mo or $79/yr)</b> — all problems, AI hints, mock interviews, full visualizer.<br><b>Lifetime ($149–199)</b> — strong student conversion hook.</div>
+      </div>
+      <div class="roadmap-step">
+        <div class="step-num">05</div>
+        <div class="step-label">Growth Hack</div>
+        <div class="step-title">Target CS students in India</div>
+        <div class="step-body">You're in Bengaluru. The Indian student market is massive and underserved. GeeksforGeeks dominates with old UI. Offer <b>competitive pricing (INR plans)</b>, placement-focused roadmaps, and company-tagged questions for TCS/Infosys/Wipro + FAANG India offices.</div>
+      </div>
+      <div class="roadmap-step">
+        <div class="step-num">06</div>
+        <div class="step-label">Phase 2 Revenue</div>
+        <div class="step-title">B2B hiring assessments</div>
+        <div class="step-body">Once you have a developer base, offer companies a hiring portal. <b>Charge per assessment or monthly seat</b>. This is where HackerRank's $221M comes from. Start B2C, pivot to dual. Our visualizer makes Our assessments stand out in interviews too.</div>
+      </div>
+    </div>
+
+    <div class="insight" style="margin-top:32px;border-color:rgba(255,179,0,0.2);background:rgba(255,179,0,0.04);">
+      <div class="insight-title" style="color:var(--accent-amber)">💡 Pricing Benchmark Summary</div>
+      Industry average for DSA premium: <b>$8–15/month</b> or <b>$80–160/year</b>. Lifetime deals in the <b>$150–460 range</b>. For India market, price at ~40% of USD equivalents (₹500–700/mo or ₹4,999–6,999/yr). Certifications should be free — they drive organic reach and employer trust. Run <b>Black Friday / exam season discounts</b> (30–40% off), as LeetCode and others have done consistently.
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer fade-in">
+    <span>DSA Platform Intelligence — compiled May 2025</span>
+  </footer>
+
+</div>
+
+<script>
+  // scroll-triggered fade in
+  const els = document.querySelectorAll('.fade-in');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, { threshold: 0.08 });
+  els.forEach(el => io.observe(el));
+</script>
+</body>
+</html>
