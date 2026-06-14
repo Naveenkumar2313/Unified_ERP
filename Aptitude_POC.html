@@ -1,0 +1,4011 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AptitudeViz — Visual Aptitude Learning Platform</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #06080f;
+      --surface: #0d1117;
+      --surface2: #161b27;
+      --surface3: #1e2535;
+      --border: #232c3d;
+      --accent: #4f8eff;
+      --accent2: #a78bfa;
+      --accent3: #34d399;
+      --accent4: #fb923c;
+      --accent5: #f472b6;
+      --text: #e8eaf2;
+      --muted: #7a8499;
+      --dim: #3d4a61;
+      --white: #ffffff;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(6, 8, 15, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem;
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-logo span {
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    /* ── SECTIONS ── */
+    section {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8rem 2rem 4rem;
+      background: radial-gradient(ellipse 80% 60% at 50% 20%, rgba(79, 142, 255, 0.1) 0%, transparent 60%);
+    }
+
+    .hero-eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .hero-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      line-height: 1.05;
+      color: var(--white);
+      max-width: 900px;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 1.2rem;
+      color: var(--muted);
+      max-width: 600px;
+      margin-bottom: 3rem;
+      font-weight: 400;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 3rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.5rem;
+      color: var(--white);
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* ── GRID LINE SEPARATOR ── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 0 2rem;
+    }
+
+    /* ── SECTION HEADER ── */
+    .section-header {
+      text-align: center;
+      padding: 5rem 2rem 3rem;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(79, 142, 255, 0.1);
+      border: 1px solid rgba(79, 142, 255, 0.3);
+      padding: 0.3rem 0.8rem;
+      border-radius: 100px;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 4vw, 3rem);
+      color: var(--white);
+      margin-bottom: 1rem;
+      line-height: 1.15;
+    }
+
+    .section-desc {
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.7;
+    }
+
+    /* ── VISION CARDS ── */
+    .vision-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      padding: 0 2rem 5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .vision-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .vision-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+    }
+
+    .vision-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--card-accent, var(--accent));
+    }
+
+    .vc-icon {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .vc-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 0.5rem;
+    }
+
+    .vc-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ── LEARNING FLOW ── */
+    .flow-section {
+      padding: 0 2rem 5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .flow-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0;
+      position: relative;
+    }
+
+    .flow-step {
+      padding: 2rem 1.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      position: relative;
+      transition: background 0.3s;
+    }
+
+    .flow-step:first-child {
+      border-radius: 16px 0 0 16px;
+    }
+
+    .flow-step:last-child {
+      border-radius: 0 16px 16px 0;
+    }
+
+    .flow-step:hover {
+      background: var(--surface2);
+    }
+
+    .flow-step+.flow-step {
+      border-left: none;
+    }
+
+    .step-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      margin-bottom: 0.75rem;
+      display: block;
+    }
+
+    .step-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 0.4rem;
+    }
+
+    .step-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .step-arrow {
+      position: absolute;
+      right: -14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      color: var(--accent);
+      z-index: 2;
+    }
+
+    .flow-step:last-child .step-arrow {
+      display: none;
+    }
+
+    /* ── SIMULATION ENGINE ── */
+    .sim-section {
+      padding: 0 2rem 5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .sim-demo {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .sim-header {
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sim-title-bar {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .sim-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .dot-red {
+      background: #ff5f57;
+    }
+
+    .dot-yellow {
+      background: #febc2e;
+    }
+
+    .dot-green {
+      background: #28c840;
+    }
+
+    .sim-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .sim-badge {
+      font-size: 0.7rem;
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(79, 142, 255, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(79, 142, 255, 0.3);
+      padding: 0.25rem 0.75rem;
+      border-radius: 100px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* ── CANVAS SIMULATION ── */
+    .sim-body {
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .problem-statement {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 1rem 1.5rem;
+      font-size: 0.95rem;
+      color: var(--text);
+      line-height: 1.7;
+    }
+
+    .problem-statement strong {
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+    }
+
+    .sim-canvas-wrapper {
+      position: relative;
+      background: #070d1a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    canvas#trainCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .sim-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .ctrl-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .ctrl-label {
+      font-size: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .ctrl-label span {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 4px;
+      background: var(--surface3);
+      border-radius: 100px;
+      outline: none;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 0 8px rgba(79, 142, 255, 0.5);
+    }
+
+    .sim-info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+    }
+
+    .info-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .info-value {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.8rem;
+      color: var(--white);
+      display: block;
+    }
+
+    .info-label {
+      font-size: 0.7rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .info-card.highlight {
+      border-color: var(--accent3);
+    }
+
+    .info-card.highlight .info-value {
+      color: var(--accent3);
+    }
+
+    .sim-steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .sol-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-size: 0.875rem;
+      transition: border-color 0.3s;
+    }
+
+    .sol-step.active-step {
+      border-color: var(--accent);
+      background: rgba(79, 142, 255, 0.06);
+    }
+
+    .sol-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--accent);
+      background: rgba(79, 142, 255, 0.1);
+      border-radius: 6px;
+      padding: 0.2rem 0.5rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .sol-text {
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .sol-text .formula {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent2);
+      font-size: 0.85rem;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 0.6rem 1.5rem;
+      border-radius: 8px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #6ba0ff;
+    }
+
+    .btn-secondary {
+      background: var(--surface3);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-danger {
+      background: rgba(251, 146, 60, 0.15);
+      color: var(--accent4);
+      border: 1px solid rgba(251, 146, 60, 0.3);
+    }
+
+    .btn-danger:hover {
+      background: rgba(251, 146, 60, 0.25);
+    }
+
+    /* ── ENGINES GRID ── */
+    .engines-section {
+      padding: 0 2rem 5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .engines-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .engine-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.75rem;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+
+    .engine-card:hover {
+      border-color: var(--card-accent, var(--accent));
+      transform: translateY(-3px);
+    }
+
+    .engine-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 80px;
+      height: 80px;
+      background: radial-gradient(circle, var(--card-accent, var(--accent)) 0%, transparent 70%);
+      opacity: 0.06;
+    }
+
+    .engine-icon {
+      font-size: 2.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .engine-name {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 0.5rem;
+    }
+
+    .engine-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 1rem;
+      line-height: 1.5;
+    }
+
+    .engine-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .etag {
+      font-size: 0.7rem;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      background: var(--surface2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    /* ── CATEGORIES ── */
+    .categories-section {
+      padding: 0 2rem 5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .cat-tabs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+
+    .cat-tab {
+      padding: 0.5rem 1.25rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      transition: all 0.2s;
+    }
+
+    .cat-tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .cat-panel {
+      display: none;
+    }
+
+    .cat-panel.active {
+      display: block;
+    }
+
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 1rem;
+    }
+
+    .topic-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      transition: all 0.2s;
+      cursor: default;
+    }
+
+    .topic-card:hover {
+      border-color: var(--accent);
+      background: var(--surface2);
+    }
+
+    .topic-icon {
+      font-size: 1.4rem;
+    }
+
+    .topic-name {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    /* ── SAAS PLANS ── */
+    .plans-section {
+      padding: 0 2rem 5rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .plan-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .plan-card.featured {
+      border-color: var(--accent);
+      background: linear-gradient(160deg, rgba(79, 142, 255, 0.08) 0%, var(--surface) 60%);
+    }
+
+    .plan-badge {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+      font-size: 0.65rem;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(79, 142, 255, 0.15);
+      border: 1px solid rgba(79, 142, 255, 0.3);
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+    }
+
+    .plan-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem;
+      color: var(--white);
+      margin-bottom: 0.5rem;
+    }
+
+    .plan-price {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 0.25rem;
+    }
+
+    .plan-price sup {
+      font-size: 1rem;
+      vertical-align: top;
+      margin-top: 0.5rem;
+      color: var(--muted);
+    }
+
+    .plan-period {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .plan-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .plan-features li {
+      font-size: 0.875rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .plan-features li::before {
+      content: '✓';
+      color: var(--accent3);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* ── PHASES ── */
+    .phases-section {
+      padding: 0 2rem 5rem;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .phase-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .phase-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+      transition: border-color 0.3s;
+    }
+
+    .phase-item:hover {
+      border-color: var(--accent);
+    }
+
+    .phase-num {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.5rem;
+      color: var(--dim);
+      line-height: 1;
+      padding-top: 0.2rem;
+    }
+
+    .phase-name {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 0.4rem;
+    }
+
+    .phase-topics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+
+    .ptag {
+      font-size: 0.75rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.2rem 0.7rem;
+      border-radius: 100px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 3rem 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .footer-brand {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.75rem;
+      color: var(--white);
+      margin-bottom: 0.5rem;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
+    @keyframes pulse-glow {
+
+      0%,
+      100% {
+        box-shadow: 0 0 15px rgba(79, 142, 255, 0.2);
+      }
+
+      50% {
+        box-shadow: 0 0 30px rgba(79, 142, 255, 0.5);
+      }
+    }
+
+    .floating {
+      animation: float 4s ease-in-out infinite;
+    }
+
+    /* scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">Aptitude<span>Viz</span></div>
+    <ul class="nav-links">
+      <li><a href="#vision">Vision</a></li>
+      <li><a href="#simulation">Live Demo</a></li>
+      <li><a href="#journey">Journey</a></li>
+      <li><a href="#placement">Placement</a></li>
+      <li><a href="#analytics">Analytics</a></li>
+      <li><a href="#admin">Admin</a></li>
+      <li><a href="#roadmap">Roadmap</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="hero-eyebrow">// Internal Platform Proposal — 2026</div>
+    <h1 class="hero-title">The first aptitude platform where you <em>see</em> before you solve</h1>
+    <p class="hero-sub">Every train problem becomes an animation. Every formula becomes a playground. Every concept
+      becomes intuition.</p>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-number">20+</span>
+        <span class="stat-label">Simulation Engines</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">500+</span>
+        <span class="stat-label">Visual Problems</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">4</span>
+        <span class="stat-label">Topic Universes</span>
+      </div>
+      <div class="stat">
+        <span class="stat-number">∞</span>
+        <span class="stat-label">Generated Scenarios</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- VISION -->
+  <section id="vision">
+    <div class="section-header">
+      <div class="tag">// The Problem We're Solving</div>
+      <h2 class="section-title">Why existing aptitude platforms fail</h2>
+      <p class="section-desc">Every platform gives students the same thing: a wall of text, a formula, and a timer.
+        Students memorise without understanding. We change that by making every concept visual, interactive, and
+        generative.</p>
+    </div>
+    <div class="vision-grid">
+      <div class="vision-card" style="--card-accent: var(--accent);">
+        <span class="vc-icon">🧠</span>
+        <div class="vc-title">Visual Understanding First</div>
+        <div class="vc-desc">Before touching a formula, students watch the scenario play out — trains crossing, tanks
+          filling, rivers flowing. Comprehension before computation.</div>
+      </div>
+      <div class="vision-card" style="--card-accent: var(--accent2);">
+        <span class="vc-icon">⚙️</span>
+        <div class="vc-title">Engine-Driven, Not Content-Driven</div>
+        <div class="vc-desc">Instead of 500 handcrafted problems, we build 20 simulation engines. Each engine
+          dynamically generates hundreds of visual variations from a single config.</div>
+      </div>
+      <div class="vision-card" style="--card-accent: var(--accent3);">
+        <span class="vc-icon">🎮</span>
+        <div class="vc-title">Interactive, Not Passive</div>
+        <div class="vc-desc">Students drag sliders, adjust parameters, and see answers update live. Learning through
+          manipulation, not memorisation.</div>
+      </div>
+      <div class="vision-card" style="--card-accent: var(--accent4);">
+        <span class="vc-icon">📊</span>
+        <div class="vc-title">Adaptive & Analytics-Backed</div>
+        <div class="vc-desc">Mistake pattern analytics, weak topic identification, adaptive question sequencing, and
+          smart revision nudges.</div>
+      </div>
+      <div class="vision-card" style="--card-accent: var(--accent5);">
+        <span class="vc-icon">⚔️</span>
+        <div class="vc-title">Competitive & Social</div>
+        <div class="vc-desc">Live battle arena, leaderboards, campus tournaments, and company-specific mock tests.
+          Aptitude prep becomes a multiplayer game.</div>
+      </div>
+      <div class="vision-card" style="--card-accent: var(--accent);">
+        <span class="vc-icon">🤖</span>
+        <div class="vc-title">AI-Powered Problem Parsing</div>
+        <div class="vc-desc">Students paste any aptitude question. AI converts it into a running simulation
+          automatically — any source, any format.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- LEARNING FLOW -->
+  <section>
+    <div class="section-header">
+      <div class="tag">// Learning Architecture</div>
+      <h2 class="section-title">Eight-stage learning flow</h2>
+      <p class="section-desc">Every topic follows the same rigorous path — from curiosity to mastery. This mirrors the
+        DSA platform's proven structure, adapted for aptitude.</p>
+    </div>
+    <div class="flow-section">
+      <div class="flow-steps">
+        <div class="flow-step">
+          <span class="step-num">01</span>
+          <div class="step-title">Aim</div>
+          <div class="step-desc">What problem does this topic solve? Real-world context.</div>
+          <div class="step-arrow">→</div>
+        </div>
+        <div class="flow-step">
+          <span class="step-num">02</span>
+          <div class="step-title">Theory</div>
+          <div class="step-desc">Visual theory — arrows, diagrams, animated proofs. No walls of text.</div>
+          <div class="step-arrow">→</div>
+        </div>
+        <div class="flow-step">
+          <span class="step-num">03</span>
+          <div class="step-title">Procedure</div>
+          <div class="step-desc">Animated step-by-step breakdown of how to approach any problem.</div>
+          <div class="step-arrow">→</div>
+        </div>
+        <div class="flow-step">
+          <span class="step-num">04</span>
+          <div class="step-title">Examples</div>
+          <div class="step-desc">Worked examples with live parameter controls. Change values, watch animation update.
+          </div>
+          <div class="step-arrow">→</div>
+        </div>
+        <div class="flow-step">
+          <span class="step-num">05</span>
+          <div class="step-title">Simulation</div>
+          <div class="step-desc">Full engine simulation. Students observe, pause, replay, and interact.</div>
+          <div class="step-arrow">→</div>
+        </div>
+        <div class="flow-step">
+          <span class="step-num">06</span>
+          <div class="step-title">Formula Lab</div>
+          <div class="step-desc">Every formula is a live playground — sliders, live graphs, instant feedback.</div>
+          <div class="step-arrow">→</div>
+        </div>
+        <div class="flow-step">
+          <span class="step-num">07</span>
+          <div class="step-title">Quiz</div>
+          <div class="step-desc">Simulation-based MCQs. Observe the running animation, then answer.</div>
+          <div class="step-arrow">→</div>
+        </div>
+        <div class="flow-step">
+          <span class="step-num">08</span>
+          <div class="step-title">Problems</div>
+          <div class="step-desc">Easy → Medium → Hard → Company-specific. All with visual solutions.</div>
+          <div class="step-arrow">→</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- LIVE SIMULATION DEMO -->
+  <section id="simulation">
+    <div class="section-header">
+      <div class="tag">// Live Demonstration</div>
+      <h2 class="section-title">Train Crossing Simulation Engine</h2>
+      <p class="section-desc">This is exactly what students see — a fully interactive simulation that makes the concept
+        tangible before the formula is ever shown. Adjust parameters and watch everything update live.</p>
+    </div>
+    <div class="sim-section">
+      <div class="sim-demo">
+        <div class="sim-header">
+          <div class="sim-title-bar">
+            <div class="sim-dots">
+              <div class="dot dot-red"></div>
+              <div class="dot dot-yellow"></div>
+              <div class="dot dot-green"></div>
+            </div>
+            <span class="sim-name">train-crossing-engine.js — Simulation Active</span>
+          </div>
+          <div class="sim-badge">Live Engine</div>
+        </div>
+
+        <div class="sim-body">
+          <!-- Problem -->
+          <div class="problem-statement">
+            <strong>Problem —</strong> Two trains of lengths <strong id="ps-l1">120m</strong> and <strong
+              id="ps-l2">80m</strong> are moving in <strong id="ps-dir">opposite directions</strong> at speeds of
+            <strong id="ps-s1">60 km/h</strong> and <strong id="ps-s2">40 km/h</strong>. How long does it take for them
+            to completely cross each other?
+          </div>
+
+          <!-- Canvas -->
+          <div class="sim-canvas-wrapper">
+            <canvas id="trainCanvas" width="960" height="260"></canvas>
+          </div>
+
+          <!-- Controls -->
+          <div class="sim-controls">
+            <div class="ctrl-group">
+              <label class="ctrl-label">Train A Speed <span id="v-s1">60</span> km/h</label>
+              <input type="range" id="sl-s1" min="20" max="120" value="60" />
+            </div>
+            <div class="ctrl-group">
+              <label class="ctrl-label">Train B Speed <span id="v-s2">40</span> km/h</label>
+              <input type="range" id="sl-s2" min="20" max="120" value="40" />
+            </div>
+            <div class="ctrl-group">
+              <label class="ctrl-label">Train A Length <span id="v-l1">120</span> m</label>
+              <input type="range" id="sl-l1" min="60" max="200" value="120" />
+            </div>
+            <div class="ctrl-group">
+              <label class="ctrl-label">Train B Length <span id="v-l2">80</span> m</label>
+              <input type="range" id="sl-l2" min="60" max="200" value="80" />
+            </div>
+            <div class="ctrl-group">
+              <label class="ctrl-label">Direction Mode</label>
+              <div style="display:flex; gap:0.5rem; margin-top:0.25rem;">
+                <button class="btn btn-primary" id="btn-opp" onclick="setDir('opposite')"
+                  style="flex:1;padding:0.4rem;">⇄ Opposite</button>
+                <button class="btn btn-secondary" id="btn-same" onclick="setDir('same')"
+                  style="flex:1;padding:0.4rem;">⇒ Same</button>
+              </div>
+            </div>
+            <div class="ctrl-group">
+              <label class="ctrl-label">Simulation Speed <span id="v-spd">1.0</span>x</label>
+              <input type="range" id="sl-spd" min="0.25" max="3" step="0.25" value="1" />
+            </div>
+          </div>
+
+          <!-- Metrics -->
+          <div class="sim-info-grid">
+            <div class="info-card">
+              <span class="info-value" id="m-rs">100</span>
+              <span class="info-label">Relative Speed (km/h)</span>
+            </div>
+            <div class="info-card">
+              <span class="info-value" id="m-td">200</span>
+              <span class="info-label">Total Distance (m)</span>
+            </div>
+            <div class="info-card highlight">
+              <span class="info-value" id="m-time">7.2s</span>
+              <span class="info-label">Time to Cross</span>
+            </div>
+            <div class="info-card">
+              <span class="info-value" id="m-prog">0%</span>
+              <span class="info-label">Crossing Progress</span>
+            </div>
+          </div>
+
+          <!-- Solution Steps -->
+          <div>
+            <div
+              style="font-size:0.8rem;font-family:'JetBrains Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.75rem;">
+              Solution Breakdown</div>
+            <div class="sim-steps-list" id="stepsList">
+              <div class="sol-step active-step" id="step1">
+                <div class="sol-num">01</div>
+                <div class="sol-text">Identify direction — trains moving in <strong id="ss-dir">opposite
+                    directions</strong>, so relative speed = sum of speeds.</div>
+              </div>
+              <div class="sol-step" id="step2">
+                <div class="sol-num">02</div>
+                <div class="sol-text">Calculate relative speed: <span class="formula" id="ss-formula1">60 + 40 = 100
+                    km/h</span></div>
+              </div>
+              <div class="sol-step" id="step3">
+                <div class="sol-num">03</div>
+                <div class="sol-text">Convert to m/s: <span class="formula" id="ss-conv">100 × 5/18 = 27.78 m/s</span>
+                </div>
+              </div>
+              <div class="sol-step" id="step4">
+                <div class="sol-num">04</div>
+                <div class="sol-text">Total distance to cover = sum of train lengths: <span class="formula"
+                    id="ss-dist">120 + 80 = 200 m</span></div>
+              </div>
+              <div class="sol-step" id="step5">
+                <div class="sol-num">05</div>
+                <div class="sol-text">Time = Distance ÷ Relative Speed: <span class="formula" id="ss-final">200 ÷ 27.78
+                    = 7.2 seconds ✓</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Buttons -->
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btnPlayPause" onclick="togglePlay()">⏸ Pause</button>
+            <button class="btn btn-secondary" onclick="resetSim()">↺ Reset</button>
+            <button class="btn btn-danger" onclick="generateNew()">🎲 New Problem</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- SIMULATION ENGINES -->
+  <section id="engines">
+    <div class="section-header">
+      <div class="tag">// Core Architecture</div>
+      <h2 class="section-title">20 engines, thousands of problems</h2>
+      <p class="section-desc">The fundamental insight: don't build problems, build engines. Each engine accepts a JSON
+        config and generates unlimited animated scenarios automatically.</p>
+    </div>
+    <div class="engines-section">
+      <div class="engines-grid">
+        <div class="engine-card" style="--card-accent: var(--accent);">
+          <div class="engine-icon">🚆</div>
+          <div class="engine-name">Train Engine</div>
+          <div class="engine-desc">Animated two-train system with configurable lengths, speeds, and directions.
+            Generates crossing-pole, crossing-platform, and two-train crossing scenarios.</div>
+          <div class="engine-tags">
+            <span class="etag">crossing-pole</span>
+            <span class="etag">platform</span>
+            <span class="etag">same-dir</span>
+            <span class="etag">opposite-dir</span>
+          </div>
+        </div>
+        <div class="engine-card" style="--card-accent: var(--accent3);">
+          <div class="engine-icon">💧</div>
+          <div class="engine-name">Pipes & Cistern Engine</div>
+          <div class="engine-desc">Animated filling tank with inlet/outlet pipes. Liquid level updates live. Handles
+            multiple pipes, leaks, and alternate fill/drain scenarios.</div>
+          <div class="engine-tags">
+            <span class="etag">fill-time</span>
+            <span class="etag">leaks</span>
+            <span class="etag">multi-pipe</span>
+          </div>
+        </div>
+        <div class="engine-card" style="--card-accent: var(--accent2);">
+          <div class="engine-icon">👷</div>
+          <div class="engine-name">Time & Work Engine</div>
+          <div class="engine-desc">Animated workers represented as figures. Work completion bar fills progressively.
+            Supports A alone, A+B, partial work, and efficiency scenarios.</div>
+          <div class="engine-tags">
+            <span class="etag">a-alone</span>
+            <span class="etag">a+b</span>
+            <span class="etag">efficiency</span>
+            <span class="etag">half-work</span>
+          </div>
+        </div>
+        <div class="engine-card" style="--card-accent: var(--accent4);">
+          <div class="engine-icon">🚣</div>
+          <div class="engine-name">Boats & Streams Engine</div>
+          <div class="engine-desc">River animation with animated current and boat. Shows upstream/downstream velocity
+            vectors, resultant speed arrows, and distance covered in real-time.</div>
+          <div class="engine-tags">
+            <span class="etag">upstream</span>
+            <span class="etag">downstream</span>
+            <span class="etag">still-water</span>
+          </div>
+        </div>
+        <div class="engine-card" style="--card-accent: var(--accent5);">
+          <div class="engine-icon">🧪</div>
+          <div class="engine-name">Mixture Engine</div>
+          <div class="engine-desc">Colored liquids in animated containers. Ratio sliders update mix in real-time.
+            Handles alligation, replacement, and multi-component mixtures.</div>
+          <div class="engine-tags">
+            <span class="etag">alligation</span>
+            <span class="etag">replacement</span>
+            <span class="etag">three-component</span>
+          </div>
+        </div>
+        <div class="engine-card" style="--card-accent: var(--accent);">
+          <div class="engine-icon">🪑</div>
+          <div class="engine-name">Seating Arrangement Engine</div>
+          <div class="engine-desc">Drag-and-drop interactive arrangement builder. Supports linear, circular, and
+            rectangular tables. Students manually place people and verify against clues.</div>
+          <div class="engine-tags">
+            <span class="etag">circular</span>
+            <span class="etag">linear</span>
+            <span class="etag">rectangular</span>
+          </div>
+        </div>
+        <div class="engine-card" style="--card-accent: var(--accent3);">
+          <div class="engine-icon">🎲</div>
+          <div class="engine-name">Probability Engine</div>
+          <div class="engine-desc">Animated coin flips, dice rolls, and card draws. Live frequency charts build up with
+            repeated trials showing convergence to theoretical probability.</div>
+          <div class="engine-tags">
+            <span class="etag">coins</span>
+            <span class="etag">dice</span>
+            <span class="etag">cards</span>
+            <span class="etag">conditional</span>
+          </div>
+        </div>
+        <div class="engine-card" style="--card-accent: var(--accent2);">
+          <div class="engine-icon">🕐</div>
+          <div class="engine-name">Clock Engine</div>
+          <div class="engine-desc">Interactive analog clock with live angle calculation. Students can drag hands and see
+            the angle update. Mirror clock problems visualized automatically.</div>
+          <div class="engine-tags">
+            <span class="etag">angles</span>
+            <span class="etag">mirror-clock</span>
+            <span class="etag">overlap</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- TOPIC CATEGORIES -->
+  <section id="topics">
+    <div class="section-header">
+      <div class="tag">// Content Coverage</div>
+      <h2 class="section-title">Four universes, complete coverage</h2>
+      <p class="section-desc">Structured for placement prep, CAT, banking, SSC, and campus aptitude rounds — every major
+        topic, with visual treatment.</p>
+    </div>
+    <div class="categories-section">
+      <div class="cat-tabs">
+        <button class="cat-tab active" onclick="switchCat('arithmetic')">🔢 Arithmetic</button>
+        <button class="cat-tab" onclick="switchCat('reasoning')">🧩 Logical Reasoning</button>
+        <button class="cat-tab" onclick="switchCat('di')">📊 Data Interpretation</button>
+        <button class="cat-tab" onclick="switchCat('probability')">🎲 Probability</button>
+      </div>
+      <div class="cat-panel active" id="cat-arithmetic">
+        <div class="topics-grid">
+          <div class="topic-card"><span class="topic-icon">%</span><span class="topic-name">Percentages</span></div>
+          <div class="topic-card"><span class="topic-icon">💰</span><span class="topic-name">Profit & Loss</span></div>
+          <div class="topic-card"><span class="topic-icon">📈</span><span class="topic-name">Simple Interest</span>
+          </div>
+          <div class="topic-card"><span class="topic-icon">📉</span><span class="topic-name">Compound Interest</span>
+          </div>
+          <div class="topic-card"><span class="topic-icon">⚖️</span><span class="topic-name">Ratio & Proportion</span>
+          </div>
+          <div class="topic-card"><span class="topic-icon">🧪</span><span class="topic-name">Mixtures &
+              Alligation</span></div>
+          <div class="topic-card"><span class="topic-icon">👴</span><span class="topic-name">Ages</span></div>
+          <div class="topic-card"><span class="topic-icon">👷</span><span class="topic-name">Time & Work</span></div>
+          <div class="topic-card"><span class="topic-icon">💧</span><span class="topic-name">Pipes & Cisterns</span>
+          </div>
+          <div class="topic-card"><span class="topic-icon">🚗</span><span class="topic-name">Time Speed Distance</span>
+          </div>
+          <div class="topic-card"><span class="topic-icon">🚣</span><span class="topic-name">Boats & Streams</span>
+          </div>
+          <div class="topic-card"><span class="topic-icon">🚆</span><span class="topic-name">Trains</span></div>
+          <div class="topic-card"><span class="topic-icon">🤝</span><span class="topic-name">Partnership</span></div>
+          <div class="topic-card"><span class="topic-icon">📐</span><span class="topic-name">Averages</span></div>
+          <div class="topic-card"><span class="topic-icon">🔢</span><span class="topic-name">Number System</span></div>
+        </div>
+      </div>
+      <div class="cat-panel" id="cat-reasoning">
+        <div class="topics-grid">
+          <div class="topic-card"><span class="topic-icon">💺</span><span class="topic-name">Seating Arrangement</span>
+          </div>
+          <div class="topic-card"><span class="topic-icon">👨‍👩‍👧</span><span class="topic-name">Blood
+              Relations</span></div>
+          <div class="topic-card"><span class="topic-icon">🧭</span><span class="topic-name">Direction Sense</span>
+          </div>
+          <div class="topic-card"><span class="topic-icon">🔐</span><span class="topic-name">Coding Decoding</span>
+          </div>
+          <div class="topic-card"><span class="topic-icon">💬</span><span class="topic-name">Syllogism</span></div>
+          <div class="topic-card"><span class="topic-icon">🧩</span><span class="topic-name">Puzzle Solving</span></div>
+          <div class="topic-card"><span class="topic-icon">📅</span><span class="topic-name">Calendar</span></div>
+          <div class="topic-card"><span class="topic-icon">🕐</span><span class="topic-name">Clock</span></div>
+          <div class="topic-card"><span class="topic-icon">📦</span><span class="topic-name">Cubes & Dice</span></div>
+          <div class="topic-card"><span class="topic-icon">🔗</span><span class="topic-name">Series & Sequences</span>
+          </div>
+        </div>
+      </div>
+      <div class="cat-panel" id="cat-di">
+        <div class="topics-grid">
+          <div class="topic-card"><span class="topic-icon">🥧</span><span class="topic-name">Pie Charts</span></div>
+          <div class="topic-card"><span class="topic-icon">📈</span><span class="topic-name">Line Graphs</span></div>
+          <div class="topic-card"><span class="topic-icon">📊</span><span class="topic-name">Bar Charts</span></div>
+          <div class="topic-card"><span class="topic-icon">📋</span><span class="topic-name">Data Tables</span></div>
+          <div class="topic-card"><span class="topic-icon">🔀</span><span class="topic-name">Mixed Graphs</span></div>
+          <div class="topic-card"><span class="topic-icon">🗂️</span><span class="topic-name">Case Studies</span></div>
+        </div>
+      </div>
+      <div class="cat-panel" id="cat-probability">
+        <div class="topics-grid">
+          <div class="topic-card"><span class="topic-icon">🪙</span><span class="topic-name">Coins</span></div>
+          <div class="topic-card"><span class="topic-icon">🎲</span><span class="topic-name">Dice</span></div>
+          <div class="topic-card"><span class="topic-icon">🃏</span><span class="topic-name">Cards</span></div>
+          <div class="topic-card"><span class="topic-icon">🔗</span><span class="topic-name">Conditional
+              Probability</span></div>
+          <div class="topic-card"><span class="topic-icon">📐</span><span class="topic-name">Permutations</span></div>
+          <div class="topic-card"><span class="topic-icon">🔢</span><span class="topic-name">Combinations</span></div>
+          <div class="topic-card"><span class="topic-icon">📦</span><span class="topic-name">Bayes Theorem</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- PREMIUM FEATURES -->
+  <section>
+    <div class="section-header">
+      <div class="tag">// Differentiating Features</div>
+      <h2 class="section-title">Features that make this memorable</h2>
+      <p class="section-desc">Beyond simulations — features that create product stickiness and justify a paid
+        subscription.</p>
+    </div>
+    <div class="vision-grid" style="padding-bottom:5rem;">
+      <div class="vision-card" style="--card-accent: var(--accent);">
+        <span class="vc-icon">🔬</span>
+        <div class="vc-title">Formula Playground</div>
+        <div class="vc-desc">Every formula is a live interactive widget — sliders for all variables, instant graph
+          updates. Like Desmos, but built for aptitude.</div>
+      </div>
+      <div class="vision-card" style="--card-accent: var(--accent3);">
+        <span class="vc-icon">⚔️</span>
+        <div class="vc-title">Battle Arena</div>
+        <div class="vc-desc">Two students, same simulation, live competition. First to answer correctly wins.
+          Leaderboard resets weekly.</div>
+      </div>
+      <div class="vision-card" style="--card-accent: var(--accent2);">
+        <span class="vc-icon">🤖</span>
+        <div class="vc-title">AI Visual Solver</div>
+        <div class="vc-desc">Paste any aptitude question text. AI parses it, identifies the type, and generates a live
+          simulation automatically. Any source, any format.</div>
+      </div>
+      <div class="vision-card" style="--card-accent: var(--accent4);">
+        <span class="vc-icon">📉</span>
+        <div class="vc-title">Mistake DNA Analysis</div>
+        <div class="vc-desc">Shows exactly where marks are being lost: formula errors, calculation slips, interpretation
+          mistakes — percentage breakdowns with targeted revision prompts.</div>
+      </div>
+      <div class="vision-card" style="--card-accent: var(--accent5);">
+        <span class="vc-icon">🏙️</span>
+        <div class="vc-title">Aptitude City (Gamification)</div>
+        <div class="vc-desc">Each topic is a district. Students unlock buildings, earn badges, level up their city.
+          Progress feels like exploration, not drilling.</div>
+      </div>
+      <div class="vision-card" style="--card-accent: var(--accent);">
+        <span class="vc-icon">🏢</span>
+        <div class="vc-title">Company Mock Tests</div>
+        <div class="vc-desc">Pattern-matched mock tests for TCS, Infosys, Wipro, Accenture, and more. Real question
+          structures, real time limits, AI feedback after completion.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- SAAS PLANS -->
+  <section>
+    <div class="section-header">
+      <div class="tag">// Business Model</div>
+      <h2 class="section-title">SaaS pricing structure</h2>
+      <p class="section-desc">INR-denominated pricing targeting Indian students and placement prep market — accessible
+        free tier to acquire, Pro tier to monetise.</p>
+    </div>
+    <div class="plans-section">
+      <div class="plans-grid">
+        <div class="plan-card">
+          <div class="plan-name">Free</div>
+          <div class="plan-price">₹0</div>
+          <div class="plan-period">Forever free</div>
+          <ul class="plan-features">
+            <li>Theory & visual explanations</li>
+            <li>Basic simulations (5 topics)</li>
+            <li>50 practice problems</li>
+            <li>Formula playground</li>
+            <li>Basic progress tracking</li>
+          </ul>
+        </div>
+        <div class="plan-card featured">
+          <div class="plan-badge">Most Popular</div>
+          <div class="plan-name">Pro</div>
+          <div class="plan-price"><sup>₹</sup>299</div>
+          <div class="plan-period">per month · billed monthly</div>
+          <ul class="plan-features">
+            <li>All simulation engines (20+)</li>
+            <li>AI Visual Solver</li>
+            <li>Unlimited problems</li>
+            <li>Adaptive learning path</li>
+            <li>Mistake DNA analytics</li>
+            <li>Company mock tests</li>
+            <li>Battle Arena access</li>
+            <li>Priority support</li>
+          </ul>
+        </div>
+        <div class="plan-card">
+          <div class="plan-name">Campus</div>
+          <div class="plan-price"><sup>₹</sup>99</div>
+          <div class="plan-period">per student · min. 50 students</div>
+          <ul class="plan-features">
+            <li>Everything in Pro</li>
+            <li>Placement cell dashboard</li>
+            <li>Cohort analytics</li>
+            <li>Custom company tests</li>
+            <li>Bulk report exports</li>
+            <li>Dedicated account manager</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ROADMAP -->
+  <section id="roadmap">
+    <div class="section-header">
+      <div class="tag">// Build Roadmap</div>
+      <h2 class="section-title">Three phases to launch</h2>
+      <p class="section-desc">Build the most visually demonstrable topics first — the ones that prove the concept and
+        drive word-of-mouth among students.</p>
+    </div>
+    <div class="phases-section">
+      <div class="phase-list">
+        <div class="phase-item">
+          <div class="phase-num">01</div>
+          <div>
+            <div class="phase-name">Core Simulation Engines — Arithmetic</div>
+            <div class="step-desc" style="margin-bottom:0.75rem;">The 5 topics that best demonstrate visual learning.
+              Ships the concept, validates the product, and provides immediate placement prep value.</div>
+            <div class="phase-topics">
+              <span class="ptag">Trains</span>
+              <span class="ptag">Time Speed Distance</span>
+              <span class="ptag">Boats & Streams</span>
+              <span class="ptag">Time & Work</span>
+              <span class="ptag">Pipes & Cisterns</span>
+            </div>
+          </div>
+        </div>
+        <div class="phase-item">
+          <div class="phase-num">02</div>
+          <div>
+            <div class="phase-name">Logical Reasoning Engines + Gamification</div>
+            <div class="step-desc" style="margin-bottom:0.75rem;">Seating arrangement and direction-sense engines are
+              visually spectacular — these create shareable moments that drive organic growth.</div>
+            <div class="phase-topics">
+              <span class="ptag">Seating Arrangement</span>
+              <span class="ptag">Blood Relations</span>
+              <span class="ptag">Direction Sense</span>
+              <span class="ptag">Clock</span>
+              <span class="ptag">Calendar</span>
+              <span class="ptag">Aptitude City</span>
+            </div>
+          </div>
+        </div>
+        <div class="phase-item">
+          <div class="phase-num">03</div>
+          <div>
+            <div class="phase-name">AI Features + Monetisation + DI Universe</div>
+            <div class="step-desc" style="margin-bottom:0.75rem;">Layer in the AI Visual Solver, Battle Arena, company
+              mock tests, and the full DI and Probability universes to complete the platform.</div>
+            <div class="phase-topics">
+              <span class="ptag">AI Visual Solver</span>
+              <span class="ptag">Battle Arena</span>
+              <span class="ptag">Data Interpretation</span>
+              <span class="ptag">Probability</span>
+              <span class="ptag">Company Mocks</span>
+              <span class="ptag">Pro Billing</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+     MISSING #2 — PROBLEM JOURNEY
+══════════════════════════════════════════ -->
+  <div class="divider"></div>
+
+  <section id="journey">
+    <div class="section-header">
+      <div class="tag">// Student Experience</div>
+      <h2 class="section-title">The Problem Journey</h2>
+      <p class="section-desc">Every topic on the platform has a defined mastery path. Students don't jump to problems
+        before understanding — they walk through a locked, progressive journey that builds intuition before testing it.
+      </p>
+    </div>
+
+    <div style="max-width:1100px;margin:0 auto;padding:0 2rem 5rem;">
+
+      <!-- Journey selector -->
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:2.5rem;justify-content:center;">
+        <button class="cat-tab active" onclick="switchJourney('trains',this)">🚆 Trains</button>
+        <button class="cat-tab" onclick="switchJourney('pipes',this)">💧 Pipes & Cisterns</button>
+        <button class="cat-tab" onclick="switchJourney('seating',this)">💺 Seating Arrangement</button>
+      </div>
+
+      <!-- Journey: Trains -->
+      <div class="journey-panel active" id="journey-trains">
+        <div class="journey-wrap">
+
+          <div class="journey-stage unlocked" data-stage="1">
+            <div class="jstage-icon">📖</div>
+            <div class="jstage-body">
+              <div class="jstage-label">Stage 1</div>
+              <div class="jstage-title">Theory</div>
+              <div class="jstage-desc">Learn what relative speed means. Understand same-direction vs opposite-direction
+                with animated arrow diagrams. No formulas yet.</div>
+              <div class="jstage-meta"><span class="jmeta-tag">~5 min</span><span
+                  class="jmeta-tag accent3">Visual</span></div>
+            </div>
+          </div>
+          <div class="journey-connector"></div>
+
+          <div class="journey-stage unlocked" data-stage="2">
+            <div class="jstage-icon">🎬</div>
+            <div class="jstage-body">
+              <div class="jstage-label">Stage 2</div>
+              <div class="jstage-title">Visual Demo</div>
+              <div class="jstage-desc">Watch a guided walkthrough of a train crossing. Narrated step-by-step with pause
+                points. Student observes before they solve.</div>
+              <div class="jstage-meta"><span class="jmeta-tag">~8 min</span><span
+                  class="jmeta-tag accent3">Guided</span></div>
+            </div>
+          </div>
+          <div class="journey-connector"></div>
+
+          <div class="journey-stage unlocked" data-stage="3">
+            <div class="jstage-icon">⚙️</div>
+            <div class="jstage-body">
+              <div class="jstage-label">Stage 3</div>
+              <div class="jstage-title">Interactive Simulation</div>
+              <div class="jstage-desc">Full simulation engine unlocked. Student adjusts speeds, lengths, directions.
+                Builds intuition by experimenting freely. All metrics update live.</div>
+              <div class="jstage-meta"><span class="jmeta-tag">Open-ended</span><span
+                  class="jmeta-tag accent2">Interactive</span></div>
+            </div>
+          </div>
+          <div class="journey-connector"></div>
+
+          <div class="journey-stage unlocked" data-stage="4">
+            <div class="jstage-icon">🔬</div>
+            <div class="jstage-body">
+              <div class="jstage-label">Stage 4</div>
+              <div class="jstage-title">Formula Lab</div>
+              <div class="jstage-desc">Every train formula becomes interactive. Sliders for all variables. Students
+                discover relationships between speed, length, and time by dragging — not reading.</div>
+              <div class="jstage-meta"><span class="jmeta-tag">~10 min</span><span
+                  class="jmeta-tag accent4">Exploratory</span></div>
+            </div>
+          </div>
+          <div class="journey-connector"></div>
+
+          <div class="journey-stage unlocked" data-stage="5">
+            <div class="jstage-icon">📝</div>
+            <div class="jstage-body">
+              <div class="jstage-label">Stage 5</div>
+              <div class="jstage-title">Practice Problems</div>
+              <div class="jstage-desc">10 Easy → 10 Medium → 10 Hard problems. Each with a visual hint, animated
+                solution, and formula call-out. No timer yet — focus on correctness.</div>
+              <div class="jstage-meta"><span class="jmeta-tag">30 problems</span><span
+                  class="jmeta-tag accent3">Self-paced</span></div>
+            </div>
+          </div>
+          <div class="journey-connector"></div>
+
+          <div class="journey-stage unlocked" data-stage="6">
+            <div class="jstage-icon">🧠</div>
+            <div class="jstage-body">
+              <div class="jstage-label">Stage 6</div>
+              <div class="jstage-title">Simulation Quiz</div>
+              <div class="jstage-desc">Watch the simulation run — answer before it finishes. 10 questions. Timer
+                introduced. Combines visual reading with quick calculation under pressure.</div>
+              <div class="jstage-meta"><span class="jmeta-tag">10 questions</span><span
+                  class="jmeta-tag accent5">Timed</span></div>
+            </div>
+          </div>
+          <div class="journey-connector"></div>
+
+          <div class="journey-stage unlocked" data-stage="7">
+            <div class="jstage-icon">🏢</div>
+            <div class="jstage-body">
+              <div class="jstage-label">Stage 7</div>
+              <div class="jstage-title">Mock Test</div>
+              <div class="jstage-desc">Full timed mock. 20 questions, company-pattern difficulty, no hints. Replicates
+                the exact format of TCS, Infosys, and CAT placement rounds.</div>
+              <div class="jstage-meta"><span class="jmeta-tag">20 min</span><span class="jmeta-tag"
+                  style="background:rgba(251,146,60,0.15);color:var(--accent4);border-color:rgba(251,146,60,0.3);">Exam
+                  Mode</span></div>
+            </div>
+          </div>
+          <div class="journey-connector"></div>
+
+          <div class="journey-stage mastery" data-stage="8">
+            <div class="jstage-icon">🏆</div>
+            <div class="jstage-body">
+              <div class="jstage-label">Stage 8</div>
+              <div class="jstage-title">Mastery Unlocked</div>
+              <div class="jstage-desc">Topic badge awarded. Student added to leaderboard. Weak sub-topics identified.
+                Adaptive system suggests next topic. Aptitude City district unlocked.</div>
+              <div class="jstage-meta"><span class="jmeta-tag accent3">Badge Earned</span><span
+                  class="jmeta-tag accent3">+XP</span></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Journey: Pipes -->
+      <div class="journey-panel" id="journey-pipes">
+        <div class="journey-wrap">
+          <div class="journey-stage unlocked">
+            <div class="jstage-icon">📖</div>
+            <div class="jstage-body">
+              <div class="jstage-label">Stage 1</div>
+              <div class="jstage-title">Theory</div>
+              <div class="jstage-desc">What is a pipe? What is a cistern? Animated tank with inlet/outlet. Concept of
+                rate of work (fraction of tank filled per hour).</div>
+              <div class="jstage-meta"><span class="jmeta-tag">~5 min</span><span
+                  class="jmeta-tag accent3">Visual</span></div>
+            </div>
+          </div>
+          <div class="journey-connector"></div>
+          <div class="journey-stage unlocked">
+            <div class="jstage-icon">🎬</div>
+            <div class="jstage-body">
+              <div class="jstage-label">Stage 2</div>
+              <div class="jstage-title">Visual Demo</div>
+              <div class="jstage-desc">Watch the tank fill in real-time with Pipe A open, then Pipe A + B together.
+                Color-coded flows per pipe.</div>
+              <div class="jstage-meta"><span class="jmeta-tag">~6 min</span><span
+                  class="jmeta-tag accent3">Guided</span></div>
+            </div>
+          </div>
+          <div class="journey-connector"></div>
+          <div class="journey-stage unlocked">
+            <div class="jstage-icon">⚙️</div>
+            <div class="jstage-body">
+              <div class="jstage-label">Stage 3</div>
+              <div class="jstage-title">Interactive Simulation</div>
+              <div class="jstage-desc">Toggle each pipe on/off. See the tank level change live. Add a leak. See the
+                effect. Build physical intuition.</div>
+              <div class="jstage-meta"><span class="jmeta-tag">Open-ended</span><span
+                  class="jmeta-tag accent2">Interactive</span></div>
+            </div>
+          </div>
+          <div class="journey-connector"></div>
+          <div class="journey-stage unlocked">
+            <div class="jstage-icon">🔬</div>
+            <div class="jstage-body">
+              <div class="jstage-label">Stage 4</div>
+              <div class="jstage-title">Formula Lab</div>
+              <div class="jstage-desc">1/A + 1/B = 1/T interactive graph. Drag values, see the combined time update.
+                Negative pipe (outlet) concept explored.</div>
+              <div class="jstage-meta"><span class="jmeta-tag">~8 min</span><span
+                  class="jmeta-tag accent4">Exploratory</span></div>
+            </div>
+          </div>
+          <div class="journey-connector"></div>
+          <div class="journey-stage unlocked">
+            <div class="jstage-icon">📝</div>
+            <div class="jstage-body">
+              <div class="jstage-label">Stage 5</div>
+              <div class="jstage-title">Practice Problems</div>
+              <div class="jstage-desc">Problems from single pipe to three-pipe with leaks. Each accompanied by animated
+                tank hint.</div>
+              <div class="jstage-meta"><span class="jmeta-tag">25 problems</span><span
+                  class="jmeta-tag accent3">Self-paced</span></div>
+            </div>
+          </div>
+          <div class="journey-connector"></div>
+          <div class="journey-stage unlocked">
+            <div class="jstage-icon">🧠</div>
+            <div class="jstage-body">
+              <div class="jstage-label">Stage 6</div>
+              <div class="jstage-title">Simulation Quiz</div>
+              <div class="jstage-desc">Watch the tank fill at a certain rate — predict when it fills before it
+                completes. 10 questions.</div>
+              <div class="jstage-meta"><span class="jmeta-tag">10 questions</span><span
+                  class="jmeta-tag accent5">Timed</span></div>
+            </div>
+          </div>
+          <div class="journey-connector"></div>
+          <div class="journey-stage unlocked">
+            <div class="jstage-icon">🏢</div>
+            <div class="jstage-body">
+              <div class="jstage-label">Stage 7</div>
+              <div class="jstage-title">Mock Test</div>
+              <div class="jstage-desc">Placement-style mock. Includes tricky alternating pipe questions and partial fill
+                scenarios used in banking exams.</div>
+              <div class="jstage-meta"><span class="jmeta-tag">15 min</span><span class="jmeta-tag"
+                  style="background:rgba(251,146,60,0.15);color:var(--accent4);border-color:rgba(251,146,60,0.3);">Exam
+                  Mode</span></div>
+            </div>
+          </div>
+          <div class="journey-connector"></div>
+          <div class="journey-stage mastery">
+            <div class="jstage-icon">🏆</div>
+            <div class="jstage-body">
+              <div class="jstage-label">Stage 8</div>
+              <div class="jstage-title">Mastery Unlocked</div>
+              <div class="jstage-desc">Pipes & Cisterns badge awarded. Aptitude City water district unlocked. Weak areas
+                flagged for revision.</div>
+              <div class="jstage-meta"><span class="jmeta-tag accent3">Badge Earned</span><span
+                  class="jmeta-tag accent3">+XP</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Journey: Seating -->
+      <div class="journey-panel" id="journey-seating">
+        <div class="journey-wrap">
+          <div class="journey-stage unlocked">
+            <div class="jstage-icon">📖</div>
+            <div class="jstage-body">
+              <div class="jstage-label">Stage 1</div>
+              <div class="jstage-title">Theory</div>
+              <div class="jstage-desc">Linear vs circular arrangements. How to read clues. Left/right from inside vs
+                outside the circle. Animated diagrams.</div>
+              <div class="jstage-meta"><span class="jmeta-tag">~6 min</span><span
+                  class="jmeta-tag accent3">Visual</span></div>
+            </div>
+          </div>
+          <div class="journey-connector"></div>
+          <div class="journey-stage unlocked">
+            <div class="jstage-icon">🎬</div>
+            <div class="jstage-body">
+              <div class="jstage-label">Stage 2</div>
+              <div class="jstage-title">Visual Demo</div>
+              <div class="jstage-desc">A puzzle solved live — each clue placed one at a time, seats filled step-by-step
+                on an animated table.</div>
+              <div class="jstage-meta"><span class="jmeta-tag">~10 min</span><span
+                  class="jmeta-tag accent3">Guided</span></div>
+            </div>
+          </div>
+          <div class="journey-connector"></div>
+          <div class="journey-stage unlocked">
+            <div class="jstage-icon">⚙️</div>
+            <div class="jstage-body">
+              <div class="jstage-label">Stage 3</div>
+              <div class="jstage-title">Drag & Drop Engine</div>
+              <div class="jstage-desc">Student drags people to seats, reads clues, self-checks. The engine validates the
+                arrangement and highlights conflicts in red.</div>
+              <div class="jstage-meta"><span class="jmeta-tag">Open-ended</span><span
+                  class="jmeta-tag accent2">Interactive</span></div>
+            </div>
+          </div>
+          <div class="journey-connector"></div>
+          <div class="journey-stage unlocked">
+            <div class="jstage-icon">📝</div>
+            <div class="jstage-body">
+              <div class="jstage-label">Stage 4</div>
+              <div class="jstage-title">Practice Problems</div>
+              <div class="jstage-desc">5-person → 8-person → 12-person arrangements. Linear, circular, and rectangular.
+                Difficulty climbs with each set.</div>
+              <div class="jstage-meta"><span class="jmeta-tag">20 problems</span><span
+                  class="jmeta-tag accent3">Self-paced</span></div>
+            </div>
+          </div>
+          <div class="journey-connector"></div>
+          <div class="journey-stage unlocked">
+            <div class="jstage-icon">🧠</div>
+            <div class="jstage-body">
+              <div class="jstage-label">Stage 5</div>
+              <div class="jstage-title">Timed Quiz</div>
+              <div class="jstage-desc">Read the puzzle, arrange the seats, answer 5 MCQs from it — all within 8 minutes.
+                Replicates CAT/IBPS puzzle sets.</div>
+              <div class="jstage-meta"><span class="jmeta-tag">5 questions</span><span
+                  class="jmeta-tag accent5">Timed</span></div>
+            </div>
+          </div>
+          <div class="journey-connector"></div>
+          <div class="journey-stage unlocked">
+            <div class="jstage-icon">🏢</div>
+            <div class="jstage-body">
+              <div class="jstage-label">Stage 6</div>
+              <div class="jstage-title">Mock Test</div>
+              <div class="jstage-desc">Two full puzzle sets. 10 questions. 12 minutes. Mirrors the exact Reasoning
+                section format of major placement exams.</div>
+              <div class="jstage-meta"><span class="jmeta-tag">12 min</span><span class="jmeta-tag"
+                  style="background:rgba(251,146,60,0.15);color:var(--accent4);border-color:rgba(251,146,60,0.3);">Exam
+                  Mode</span></div>
+            </div>
+          </div>
+          <div class="journey-connector"></div>
+          <div class="journey-stage mastery">
+            <div class="jstage-icon">🏆</div>
+            <div class="jstage-body">
+              <div class="jstage-label">Stage 7</div>
+              <div class="jstage-title">Mastery Unlocked</div>
+              <div class="jstage-desc">Seating Arrangement Grandmaster badge. Reasoning Kingdom unlocked in Aptitude
+                City.</div>
+              <div class="jstage-meta"><span class="jmeta-tag accent3">Badge Earned</span><span
+                  class="jmeta-tag accent3">+XP</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+     MISSING #1 — COMPANY PLACEMENT HUB
+══════════════════════════════════════════ -->
+  <div class="divider"></div>
+
+  <section id="placement">
+    <div class="section-header">
+      <div class="tag">// Major Module</div>
+      <h2 class="section-title">Company Placement Hub</h2>
+      <p class="section-desc">The single biggest magnet for placement-season traffic. Each company gets its own
+        dedicated hub — pattern analysis, topic weights, previous question bank, visual simulations, and timed mock
+        tests.</p>
+    </div>
+
+    <div style="max-width:1200px;margin:0 auto;padding:0 2rem 5rem;">
+
+      <!-- Company selector tabs -->
+      <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:2rem;">
+        <button class="cat-tab active" onclick="switchCompany('tcs',this)">TCS</button>
+        <button class="cat-tab" onclick="switchCompany('infosys',this)">Infosys</button>
+        <button class="cat-tab" onclick="switchCompany('wipro',this)">Wipro</button>
+        <button class="cat-tab" onclick="switchCompany('accenture',this)">Accenture</button>
+        <button class="cat-tab" onclick="switchCompany('cognizant',this)">Cognizant</button>
+      </div>
+
+      <!-- TCS Panel -->
+      <div class="company-panel active" id="company-tcs">
+        <div class="company-hero" style="--chero: #e05a1e;">
+          <div class="company-logo-area">
+            <div class="company-badge"
+              style="background:rgba(224,90,30,0.15);border-color:rgba(224,90,30,0.4);color:#e05a1e;">TCS</div>
+            <div>
+              <div class="company-name">Tata Consultancy Services</div>
+              <div class="company-meta">TCS NQT · Digital Profile · Prime Profile</div>
+            </div>
+          </div>
+          <div class="company-stats-row">
+            <div class="cstat"><span class="cstat-val">90 min</span><span class="cstat-lbl">Test Duration</span></div>
+            <div class="cstat"><span class="cstat-val">26</span><span class="cstat-lbl">Aptitude Qs</span></div>
+            <div class="cstat"><span class="cstat-val">0.33</span><span class="cstat-lbl">Negative Marking</span></div>
+            <div class="cstat"><span class="cstat-val">₹3.36L</span><span class="cstat-lbl">CTC (Ninja)</span></div>
+          </div>
+        </div>
+
+        <div class="company-grid">
+          <div class="company-col">
+            <div class="ccol-title">📊 Topic Weight Distribution</div>
+            <div class="topic-weight-list">
+              <div class="tw-item"><span class="tw-name">Time, Speed & Distance</span>
+                <div class="tw-bar-wrap">
+                  <div class="tw-bar" style="width:72%;background:var(--accent);"></div>
+                </div><span class="tw-pct">High</span>
+              </div>
+              <div class="tw-item"><span class="tw-name">Number System</span>
+                <div class="tw-bar-wrap">
+                  <div class="tw-bar" style="width:65%;background:var(--accent2);"></div>
+                </div><span class="tw-pct">High</span>
+              </div>
+              <div class="tw-item"><span class="tw-name">Probability & P&C</span>
+                <div class="tw-bar-wrap">
+                  <div class="tw-bar" style="width:55%;background:var(--accent3);"></div>
+                </div><span class="tw-pct">Med</span>
+              </div>
+              <div class="tw-item"><span class="tw-name">Profit & Loss</span>
+                <div class="tw-bar-wrap">
+                  <div class="tw-bar" style="width:45%;background:var(--accent4);"></div>
+                </div><span class="tw-pct">Med</span>
+              </div>
+              <div class="tw-item"><span class="tw-name">Averages & Ratios</span>
+                <div class="tw-bar-wrap">
+                  <div class="tw-bar" style="width:35%;background:var(--accent5);"></div>
+                </div><span class="tw-pct">Low</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="company-col">
+            <div class="ccol-title">📋 What This Hub Includes</div>
+            <div style="display:flex;flex-direction:column;gap:0.6rem;margin-top:0.5rem;">
+              <div class="hub-feature"><span class="hf-icon">🎯</span>
+                <div>
+                  <div class="hf-name">Pattern Analysis</div>
+                  <div class="hf-desc">Difficulty distribution, topic frequency, question types across 5 years of NQT
+                    papers.</div>
+                </div>
+              </div>
+              <div class="hub-feature"><span class="hf-icon">📂</span>
+                <div>
+                  <div class="hf-name">Previous Questions Bank</div>
+                  <div class="hf-desc">500+ previous TCS questions with animated visual solutions for every problem.
+                  </div>
+                </div>
+              </div>
+              <div class="hub-feature"><span class="hf-icon">⚙️</span>
+                <div>
+                  <div class="hf-name">TCS-Style Simulations</div>
+                  <div class="hf-desc">Simulation engine problems tuned to TCS's typical difficulty and question
+                    framing.</div>
+                </div>
+              </div>
+              <div class="hub-feature"><span class="hf-icon">⏱️</span>
+                <div>
+                  <div class="hf-name">Full Mock Tests</div>
+                  <div class="hf-desc">3 full mocks replicating the NQT environment. 90-min timed, negative marking,
+                    adaptive scoring.</div>
+                </div>
+              </div>
+              <div class="hub-feature"><span class="hf-icon">📈</span>
+                <div>
+                  <div class="hf-name">Readiness Score</div>
+                  <div class="hf-desc">After each mock, a TCS Readiness Score (0–100) with topic-level improvement
+                    suggestions.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Infosys Panel -->
+      <div class="company-panel" id="company-infosys">
+        <div class="company-hero" style="--chero: #007cc2;">
+          <div class="company-logo-area">
+            <div class="company-badge"
+              style="background:rgba(0,124,194,0.15);border-color:rgba(0,124,194,0.4);color:#007cc2;">INFY</div>
+            <div>
+              <div class="company-name">Infosys</div>
+              <div class="company-meta">Infosys Instep · SP · DSE Track</div>
+            </div>
+          </div>
+          <div class="company-stats-row">
+            <div class="cstat"><span class="cstat-val">95 min</span><span class="cstat-lbl">Test Duration</span></div>
+            <div class="cstat"><span class="cstat-val">15</span><span class="cstat-lbl">Aptitude Qs</span></div>
+            <div class="cstat"><span class="cstat-val">0</span><span class="cstat-lbl">Negative Marking</span></div>
+            <div class="cstat"><span class="cstat-val">₹3.6L</span><span class="cstat-lbl">CTC (SP)</span></div>
+          </div>
+        </div>
+        <div class="company-grid">
+          <div class="company-col">
+            <div class="ccol-title">📊 Topic Weight Distribution</div>
+            <div class="topic-weight-list">
+              <div class="tw-item"><span class="tw-name">Data Interpretation</span>
+                <div class="tw-bar-wrap">
+                  <div class="tw-bar" style="width:80%;background:var(--accent);"></div>
+                </div><span class="tw-pct">High</span>
+              </div>
+              <div class="tw-item"><span class="tw-name">Logical Reasoning</span>
+                <div class="tw-bar-wrap">
+                  <div class="tw-bar" style="width:75%;background:var(--accent2);"></div>
+                </div><span class="tw-pct">High</span>
+              </div>
+              <div class="tw-item"><span class="tw-name">Arithmetic</span>
+                <div class="tw-bar-wrap">
+                  <div class="tw-bar" style="width:50%;background:var(--accent3);"></div>
+                </div><span class="tw-pct">Med</span>
+              </div>
+              <div class="tw-item"><span class="tw-name">Verbal Ability</span>
+                <div class="tw-bar-wrap">
+                  <div class="tw-bar" style="width:60%;background:var(--accent4);"></div>
+                </div><span class="tw-pct">High</span>
+              </div>
+            </div>
+          </div>
+          <div class="company-col">
+            <div class="ccol-title">📋 Hub Includes</div>
+            <div style="display:flex;flex-direction:column;gap:0.6rem;margin-top:0.5rem;">
+              <div class="hub-feature"><span class="hf-icon">🎯</span>
+                <div>
+                  <div class="hf-name">InfyTQ Pattern Analysis</div>
+                  <div class="hf-desc">Heavy DI and puzzle focus. Hub tailored to Infosys's unique section weighting.
+                  </div>
+                </div>
+              </div>
+              <div class="hub-feature"><span class="hf-icon">📂</span>
+                <div>
+                  <div class="hf-name">400+ Previous Questions</div>
+                  <div class="hf-desc">Fully visualized question bank across all Infosys test formats.</div>
+                </div>
+              </div>
+              <div class="hub-feature"><span class="hf-icon">⏱️</span>
+                <div>
+                  <div class="hf-name">3 Full Mock Tests</div>
+                  <div class="hf-desc">DI-heavy mocks with adaptive difficulty. Post-test Infosys Readiness Score.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wipro Panel -->
+      <div class="company-panel" id="company-wipro">
+        <div class="company-hero" style="--chero: #7b2d8b;">
+          <div class="company-logo-area">
+            <div class="company-badge"
+              style="background:rgba(123,45,139,0.15);border-color:rgba(123,45,139,0.4);color:#c084fc;">WIPRO</div>
+            <div>
+              <div class="company-name">Wipro</div>
+              <div class="company-meta">NLTH · Elite · Turbo</div>
+            </div>
+          </div>
+          <div class="company-stats-row">
+            <div class="cstat"><span class="cstat-val">60 min</span><span class="cstat-lbl">Duration</span></div>
+            <div class="cstat"><span class="cstat-val">20</span><span class="cstat-lbl">Aptitude Qs</span></div>
+            <div class="cstat"><span class="cstat-val">0</span><span class="cstat-lbl">Neg. Marking</span></div>
+            <div class="cstat"><span class="cstat-val">₹3.5L</span><span class="cstat-lbl">CTC (NLTH)</span></div>
+          </div>
+        </div>
+        <div style="padding:1.5rem;color:var(--muted);font-size:0.9rem;">Pattern analysis, 350+ previous questions, 2
+          full Wipro NLTH mocks with visual solutions and Readiness Score included in this hub.</div>
+      </div>
+
+      <!-- Accenture Panel -->
+      <div class="company-panel" id="company-accenture">
+        <div class="company-hero" style="--chero: #a100ff;">
+          <div class="company-logo-area">
+            <div class="company-badge"
+              style="background:rgba(161,0,255,0.15);border-color:rgba(161,0,255,0.4);color:#c084fc;">ACN</div>
+            <div>
+              <div class="company-name">Accenture</div>
+              <div class="company-meta">ASE · Packaged App · Tech</div>
+            </div>
+          </div>
+          <div class="company-stats-row">
+            <div class="cstat"><span class="cstat-val">90 min</span><span class="cstat-lbl">Duration</span></div>
+            <div class="cstat"><span class="cstat-val">35</span><span class="cstat-lbl">Total Qs</span></div>
+            <div class="cstat"><span class="cstat-val">0</span><span class="cstat-lbl">Neg. Marking</span></div>
+            <div class="cstat"><span class="cstat-val">₹4.5L</span><span class="cstat-lbl">CTC (ASE)</span></div>
+          </div>
+        </div>
+        <div style="padding:1.5rem;color:var(--muted);font-size:0.9rem;">Communication + Aptitude + Cognitive combo
+          format. Hub includes Accenture-specific cognitive ability drills and Coding Readiness alongside standard
+          aptitude prep.</div>
+      </div>
+
+      <!-- Cognizant Panel -->
+      <div class="company-panel" id="company-cognizant">
+        <div class="company-hero" style="--chero: #1573c2;">
+          <div class="company-logo-area">
+            <div class="company-badge"
+              style="background:rgba(21,115,194,0.15);border-color:rgba(21,115,194,0.4);color:#60a5fa;">CTS</div>
+            <div>
+              <div class="company-name">Cognizant</div>
+              <div class="company-meta">Programmer Analyst · GenC · GenC Pro</div>
+            </div>
+          </div>
+          <div class="company-stats-row">
+            <div class="cstat"><span class="cstat-val">75 min</span><span class="cstat-lbl">Duration</span></div>
+            <div class="cstat"><span class="cstat-val">16</span><span class="cstat-lbl">Aptitude Qs</span></div>
+            <div class="cstat"><span class="cstat-val">0</span><span class="cstat-lbl">Neg. Marking</span></div>
+            <div class="cstat"><span class="cstat-val">₹4L</span><span class="cstat-lbl">CTC (GenC)</span></div>
+          </div>
+        </div>
+        <div style="padding:1.5rem;color:var(--muted);font-size:0.9rem;">Cognizant GenC / GenC Pro hub covers aptitude +
+          reasoning + English. Includes full mock with Cognizant Readiness Score and topic gap report.</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+     MISSING #4 — ANALYTICS DASHBOARD
+══════════════════════════════════════════ -->
+  <div class="divider"></div>
+
+  <section id="analytics">
+    <div class="section-header">
+      <div class="tag">// Student Intelligence</div>
+      <h2 class="section-title">Analytics Dashboard</h2>
+      <p class="section-desc">Every student gets a personal performance command centre. Not just scores — deep insight
+        into patterns, streaks, accuracy by topic, time habits, and comparative rank.</p>
+    </div>
+
+    <div style="max-width:1200px;margin:0 auto;padding:0 2rem 5rem;">
+
+      <!-- Dashboard mockup -->
+      <div class="dash-shell">
+
+        <!-- Sidebar -->
+        <div class="dash-sidebar">
+          <div class="dash-user">
+            <div class="dash-avatar">NA</div>
+            <div>
+              <div class="dash-uname">Naveen A.</div>
+              <div class="dash-utag">Pro · Rank #142</div>
+            </div>
+          </div>
+          <div class="dash-nav">
+            <div class="dash-nav-item active">📊 Overview</div>
+            <div class="dash-nav-item">📈 Progress</div>
+            <div class="dash-nav-item">⚠️ Weak Topics</div>
+            <div class="dash-nav-item">🏆 Achievements</div>
+            <div class="dash-nav-item">🏢 Placement</div>
+            <div class="dash-nav-item">⚔️ Battle Stats</div>
+          </div>
+        </div>
+
+        <!-- Main content -->
+        <div class="dash-main">
+
+          <!-- Top metrics -->
+          <div class="dash-kpi-row">
+            <div class="dash-kpi">
+              <div class="kpi-icon" style="color:var(--accent);">🔥</div>
+              <div class="kpi-val">14</div>
+              <div class="kpi-label">Day Streak</div>
+              <div class="kpi-sub">Best: 21 days</div>
+            </div>
+            <div class="dash-kpi">
+              <div class="kpi-icon" style="color:var(--accent3);">🎯</div>
+              <div class="kpi-val">78%</div>
+              <div class="kpi-label">Overall Accuracy</div>
+              <div class="kpi-sub">↑ 6% this week</div>
+            </div>
+            <div class="dash-kpi">
+              <div class="kpi-icon" style="color:var(--accent2);">⏱</div>
+              <div class="kpi-val">1m 42s</div>
+              <div class="kpi-label">Avg. Time / Question</div>
+              <div class="kpi-sub">Target: &lt;90s</div>
+            </div>
+            <div class="dash-kpi">
+              <div class="kpi-icon" style="color:var(--accent4);">📚</div>
+              <div class="kpi-val">342</div>
+              <div class="kpi-label">Problems Solved</div>
+              <div class="kpi-sub">This month: 89</div>
+            </div>
+            <div class="dash-kpi">
+              <div class="kpi-icon" style="color:var(--accent5);">🏆</div>
+              <div class="kpi-val">#142</div>
+              <div class="kpi-label">Global Rank</div>
+              <div class="kpi-sub">Top 8%</div>
+            </div>
+          </div>
+
+          <!-- Two columns -->
+          <div class="dash-row-2">
+
+            <!-- Topic completion -->
+            <div class="dash-card">
+              <div class="dcard-title">Topic Completion</div>
+              <div class="completion-list">
+                <div class="comp-item">
+                  <div class="comp-head"><span class="comp-name">Trains</span><span class="comp-pct"
+                      style="color:var(--accent3);">100%</span></div>
+                  <div class="comp-bar-wrap">
+                    <div class="comp-bar" style="width:100%;background:var(--accent3);"></div>
+                  </div>
+                  <div class="comp-sub">Mastered · 8/8 stages</div>
+                </div>
+                <div class="comp-item">
+                  <div class="comp-head"><span class="comp-name">Time & Work</span><span class="comp-pct"
+                      style="color:var(--accent);">75%</span></div>
+                  <div class="comp-bar-wrap">
+                    <div class="comp-bar" style="width:75%;background:var(--accent);"></div>
+                  </div>
+                  <div class="comp-sub">In progress · Stage 6 of 8</div>
+                </div>
+                <div class="comp-item">
+                  <div class="comp-head"><span class="comp-name">Probability</span><span class="comp-pct"
+                      style="color:var(--accent2);">50%</span></div>
+                  <div class="comp-bar-wrap">
+                    <div class="comp-bar" style="width:50%;background:var(--accent2);"></div>
+                  </div>
+                  <div class="comp-sub">Stage 4 of 8</div>
+                </div>
+                <div class="comp-item">
+                  <div class="comp-head"><span class="comp-name">Seating Arrangement</span><span class="comp-pct"
+                      style="color:var(--accent4);">25%</span></div>
+                  <div class="comp-bar-wrap">
+                    <div class="comp-bar" style="width:25%;background:var(--accent4);"></div>
+                  </div>
+                  <div class="comp-sub">Stage 2 of 8</div>
+                </div>
+                <div class="comp-item">
+                  <div class="comp-head"><span class="comp-name">Profit & Loss</span><span class="comp-pct"
+                      style="color:var(--dim);">0%</span></div>
+                  <div class="comp-bar-wrap">
+                    <div class="comp-bar" style="width:2%;background:var(--dim);"></div>
+                  </div>
+                  <div class="comp-sub">Not started</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mistake DNA -->
+            <div class="dash-card">
+              <div class="dcard-title">Mistake DNA Analysis</div>
+              <div class="dna-donut-wrap">
+                <svg viewBox="0 0 160 160" width="140" height="140">
+                  <!-- Background circle -->
+                  <circle cx="80" cy="80" r="60" fill="none" stroke="#1e2535" stroke-width="22" />
+                  <!-- Formula mistakes: 40% = 150.8 of 376.99 -->
+                  <circle cx="80" cy="80" r="60" fill="none" stroke="#a78bfa" stroke-width="22"
+                    stroke-dasharray="150.8 226.2" stroke-dashoffset="0" transform="rotate(-90 80 80)" />
+                  <!-- Calculation: 35% = 131.9 -->
+                  <circle cx="80" cy="80" r="60" fill="none" stroke="#fb923c" stroke-width="22"
+                    stroke-dasharray="131.9 245.1" stroke-dashoffset="-150.8" transform="rotate(-90 80 80)" />
+                  <!-- Interpretation: 25% = 94.2 -->
+                  <circle cx="80" cy="80" r="60" fill="none" stroke="#f472b6" stroke-width="22"
+                    stroke-dasharray="94.2 282.8" stroke-dashoffset="-282.7" transform="rotate(-90 80 80)" />
+                  <text x="80" y="75" text-anchor="middle" fill="#e8eaf2" font-size="20"
+                    font-family="DM Serif Display">78%</text>
+                  <text x="80" y="92" text-anchor="middle" fill="#7a8499" font-size="9"
+                    font-family="Space Grotesk">Accuracy</text>
+                </svg>
+                <div class="dna-legend">
+                  <div class="dna-item"><span class="dna-dot" style="background:var(--accent2);"></span>
+                    <div>
+                      <div class="dna-label">Formula Application</div>
+                      <div class="dna-pct">40% of errors</div>
+                    </div>
+                  </div>
+                  <div class="dna-item"><span class="dna-dot" style="background:var(--accent4);"></span>
+                    <div>
+                      <div class="dna-label">Calculation Slips</div>
+                      <div class="dna-pct">35% of errors</div>
+                    </div>
+                  </div>
+                  <div class="dna-item"><span class="dna-dot" style="background:var(--accent5);"></span>
+                    <div>
+                      <div class="dna-label">Misread Problem</div>
+                      <div class="dna-pct">25% of errors</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="dna-rec">
+                <span style="color:var(--accent4);">💡</span> You lose most marks on formula errors in Trains and
+                Probability. Revisit the Formula Lab for these topics.
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Weak topics heatmap -->
+          <div class="dash-card" style="margin-top:1rem;">
+            <div class="dcard-title">Weekly Activity & Weak Topics</div>
+            <div class="heatmap-section">
+              <div>
+                <div
+                  style="font-size:0.75rem;color:var(--muted);margin-bottom:0.6rem;font-family:'JetBrains Mono',monospace;">
+                  ACTIVITY — LAST 5 WEEKS</div>
+                <div class="heatmap-grid">
+                  <div class="hm-col-label"></div>
+                  <div class="hm-day-labels">
+                    <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+                  </div>
+                  <!-- Weeks -->
+                  <div class="hm-week-label">5w ago</div>
+                  <div class="hm-week">
+                    <div class="hm-cell lvl1"></div>
+                    <div class="hm-cell lvl0"></div>
+                    <div class="hm-cell lvl2"></div>
+                    <div class="hm-cell lvl1"></div>
+                    <div class="hm-cell lvl3"></div>
+                    <div class="hm-cell lvl0"></div>
+                    <div class="hm-cell lvl1"></div>
+                  </div>
+                  <div class="hm-week-label">4w ago</div>
+                  <div class="hm-week">
+                    <div class="hm-cell lvl2"></div>
+                    <div class="hm-cell lvl2"></div>
+                    <div class="hm-cell lvl1"></div>
+                    <div class="hm-cell lvl3"></div>
+                    <div class="hm-cell lvl2"></div>
+                    <div class="hm-cell lvl1"></div>
+                    <div class="hm-cell lvl0"></div>
+                  </div>
+                  <div class="hm-week-label">3w ago</div>
+                  <div class="hm-week">
+                    <div class="hm-cell lvl3"></div>
+                    <div class="hm-cell lvl2"></div>
+                    <div class="hm-cell lvl3"></div>
+                    <div class="hm-cell lvl2"></div>
+                    <div class="hm-cell lvl4"></div>
+                    <div class="hm-cell lvl2"></div>
+                    <div class="hm-cell lvl1"></div>
+                  </div>
+                  <div class="hm-week-label">2w ago</div>
+                  <div class="hm-week">
+                    <div class="hm-cell lvl4"></div>
+                    <div class="hm-cell lvl3"></div>
+                    <div class="hm-cell lvl4"></div>
+                    <div class="hm-cell lvl3"></div>
+                    <div class="hm-cell lvl4"></div>
+                    <div class="hm-cell lvl3"></div>
+                    <div class="hm-cell lvl2"></div>
+                  </div>
+                  <div class="hm-week-label">This wk</div>
+                  <div class="hm-week">
+                    <div class="hm-cell lvl4"></div>
+                    <div class="hm-cell lvl4"></div>
+                    <div class="hm-cell lvl3"></div>
+                    <div class="hm-cell lvl4"></div>
+                    <div class="hm-cell lvl2"></div>
+                    <div class="hm-cell lvl0"></div>
+                    <div class="hm-cell lvl0"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="weak-topics">
+                <div
+                  style="font-size:0.75rem;color:var(--muted);margin-bottom:0.75rem;font-family:'JetBrains Mono',monospace;">
+                  TOP WEAK AREAS</div>
+                <div class="weak-list">
+                  <div class="weak-item"><span class="weak-rank">01</span>
+                    <div>
+                      <div class="weak-name">Probability — Conditional</div>
+                      <div class="weak-acc" style="color:#f87171;">42% accuracy</div>
+                    </div><span class="weak-action">Revise →</span>
+                  </div>
+                  <div class="weak-item"><span class="weak-rank">02</span>
+                    <div>
+                      <div class="weak-name">Seating — Circular</div>
+                      <div class="weak-acc" style="color:#fb923c;">55% accuracy</div>
+                    </div><span class="weak-action">Revise →</span>
+                  </div>
+                  <div class="weak-item"><span class="weak-rank">03</span>
+                    <div>
+                      <div class="weak-name">Trains — Same Direction</div>
+                      <div class="weak-acc" style="color:#fbbf24;">61% accuracy</div>
+                    </div><span class="weak-action">Revise →</span>
+                  </div>
+                  <div class="weak-item"><span class="weak-rank">04</span>
+                    <div>
+                      <div class="weak-name">Pipes — 3 pipe + leak</div>
+                      <div class="weak-acc" style="color:#fbbf24;">64% accuracy</div>
+                    </div><span class="weak-action">Revise →</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════════
+     MISSING #3 — ADMIN / CREATOR PORTAL
+══════════════════════════════════════════ -->
+  <div class="divider"></div>
+
+  <section id="admin">
+    <div class="section-header">
+      <div class="tag">// Platform Architecture</div>
+      <h2 class="section-title">Creator & Admin Portal</h2>
+      <p class="section-desc">The student-facing platform is only half the system. Without a robust admin and
+        content-creator portal, scaling content becomes a bottleneck. This is the back-office that powers everything.
+      </p>
+    </div>
+
+    <div style="max-width:1200px;margin:0 auto;padding:0 2rem 5rem;">
+
+      <!-- Architecture overview -->
+      <div class="admin-arch">
+        <div class="arch-node main-node">
+          <div class="arch-icon">🏗️</div>
+          <div class="arch-label">Admin Portal</div>
+        </div>
+        <div class="arch-branches">
+          <div class="arch-branch">
+            <div class="arch-conn"></div>
+            <div class="arch-child" style="--acolor: var(--accent);">
+              <div>📖</div>
+              <div>Topic Manager</div>
+            </div>
+          </div>
+          <div class="arch-branch">
+            <div class="arch-conn"></div>
+            <div class="arch-child" style="--acolor: var(--accent2);">
+              <div>⚙️</div>
+              <div>Simulation Builder</div>
+            </div>
+          </div>
+          <div class="arch-branch">
+            <div class="arch-conn"></div>
+            <div class="arch-child" style="--acolor: var(--accent3);">
+              <div>❓</div>
+              <div>Question Studio</div>
+            </div>
+          </div>
+          <div class="arch-branch">
+            <div class="arch-conn"></div>
+            <div class="arch-child" style="--acolor: var(--accent4);">
+              <div>🏢</div>
+              <div>Company Hub Editor</div>
+            </div>
+          </div>
+          <div class="arch-branch">
+            <div class="arch-conn"></div>
+            <div class="arch-child" style="--acolor: var(--accent5);">
+              <div>📊</div>
+              <div>Analytics Console</div>
+            </div>
+          </div>
+          <div class="arch-branch">
+            <div class="arch-conn"></div>
+            <div class="arch-child" style="--acolor: var(--accent);">
+              <div>👥</div>
+              <div>User Manager</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Admin modules -->
+      <div class="admin-grid">
+
+        <div class="admin-card" style="--acard: var(--accent);">
+          <div class="acard-header">
+            <span class="acard-icon">📖</span>
+            <div class="acard-title">Topic Manager</div>
+          </div>
+          <div class="acard-desc">Create and manage topics, sub-topics, and the 8-stage learning journey per topic.
+            Drag-and-drop stage reordering. Publish/unpublish toggle. Preview as student.</div>
+          <div class="acard-actions">
+            <div class="aaction">+ New Topic</div>
+            <div class="aaction">Edit Journey</div>
+            <div class="aaction">Bulk Import</div>
+          </div>
+        </div>
+
+        <div class="admin-card" style="--acard: var(--accent2);">
+          <div class="acard-header">
+            <span class="acard-icon">⚙️</span>
+            <div class="acard-title">Simulation Builder</div>
+          </div>
+          <div class="acard-desc">No-code interface to configure simulation engines. Select engine type (Trains, Pipes,
+            Clock...), set parameter ranges, add labels, and preview the rendered simulation before publishing.</div>
+          <div class="acard-actions">
+            <div class="aaction">Choose Engine</div>
+            <div class="aaction">Set Parameters</div>
+            <div class="aaction">Preview & Publish</div>
+          </div>
+        </div>
+
+        <div class="admin-card" style="--acard: var(--accent3);">
+          <div class="acard-header">
+            <span class="acard-icon">❓</span>
+            <div class="acard-title">Question Studio</div>
+          </div>
+          <div class="acard-desc">Rich question editor with MCQ, fill-in-the-blank, and simulation-based question types.
+            Link any question to a specific simulation config. Add visual hints, step-by-step solutions, and difficulty
+            tags.</div>
+          <div class="acard-actions">
+            <div class="aaction">Write Question</div>
+            <div class="aaction">Link Simulation</div>
+            <div class="aaction">Add Solution</div>
+          </div>
+        </div>
+
+        <div class="admin-card" style="--acard: var(--accent4);">
+          <div class="acard-header">
+            <span class="acard-icon">🏢</span>
+            <div class="acard-title">Company Hub Editor</div>
+          </div>
+          <div class="acard-desc">Create and update company-specific hubs. Set test duration, question count, negative
+            marking, and CTC. Map topic weights, upload previous question banks, and configure mock test schedules.
+          </div>
+          <div class="acard-actions">
+            <div class="aaction">Add Company</div>
+            <div class="aaction">Set Pattern</div>
+            <div class="aaction">Upload Q Bank</div>
+          </div>
+        </div>
+
+        <div class="admin-card" style="--acard: var(--accent5);">
+          <div class="acard-header">
+            <span class="acard-icon">🔬</span>
+            <div class="acard-title">Formula Lab Creator</div>
+          </div>
+          <div class="acard-desc">Define formulas using a simple expression editor. Mark which variables are sliders.
+            Set ranges. Preview the interactive widget. Attach to any topic's Formula Lab stage with one click.</div>
+          <div class="acard-actions">
+            <div class="aaction">Write Formula</div>
+            <div class="aaction">Configure Sliders</div>
+            <div class="aaction">Attach to Topic</div>
+          </div>
+        </div>
+
+        <div class="admin-card" style="--acard: var(--accent);">
+          <div class="acard-header">
+            <span class="acard-icon">📊</span>
+            <div class="acard-title">Analytics Console</div>
+          </div>
+          <div class="acard-desc">Platform-wide metrics: DAU/MAU, topic drop-off rates, most failed questions, average
+            accuracy by topic, conversion from Free to Pro, and campus cohort performance reports.</div>
+          <div class="acard-actions">
+            <div class="aaction">View Platform Stats</div>
+            <div class="aaction">Export Reports</div>
+            <div class="aaction">Campus Cohorts</div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <style>
+    /* ── JOURNEY STYLES ── */
+    .journey-panel {
+      display: none;
+    }
+
+    .journey-panel.active {
+      display: block;
+    }
+
+    .journey-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      position: relative;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .journey-stage {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 1.25rem;
+      align-items: start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem 1.5rem;
+      transition: all 0.3s;
+      position: relative;
+      z-index: 1;
+    }
+
+    .journey-stage.mastery {
+      border-color: rgba(52, 211, 153, 0.4);
+      background: rgba(52, 211, 153, 0.04);
+    }
+
+    .journey-stage:hover {
+      border-color: var(--accent);
+      background: var(--surface2);
+    }
+
+    .journey-connector {
+      width: 2px;
+      height: 24px;
+      background: linear-gradient(180deg, var(--accent), var(--accent2));
+      margin-left: 42px;
+      opacity: 0.4;
+    }
+
+    .jstage-icon {
+      font-size: 1.8rem;
+      padding-top: 0.2rem;
+      text-align: center;
+    }
+
+    .jstage-label {
+      font-size: 0.68rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.25rem;
+    }
+
+    .jstage-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 0.35rem;
+    }
+
+    .jstage-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .jstage-meta {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+    }
+
+    .jmeta-tag {
+      font-size: 0.68rem;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 0.2rem 0.6rem;
+      border-radius: 100px;
+      background: var(--surface2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .jmeta-tag.accent3 {
+      background: rgba(52, 211, 153, 0.1);
+      color: var(--accent3);
+      border-color: rgba(52, 211, 153, 0.3);
+    }
+
+    .jmeta-tag.accent2 {
+      background: rgba(167, 139, 250, 0.1);
+      color: var(--accent2);
+      border-color: rgba(167, 139, 250, 0.3);
+    }
+
+    .jmeta-tag.accent4 {
+      background: rgba(251, 146, 60, 0.1);
+      color: var(--accent4);
+      border-color: rgba(251, 146, 60, 0.3);
+    }
+
+    .jmeta-tag.accent5 {
+      background: rgba(244, 114, 182, 0.1);
+      color: var(--accent5);
+      border-color: rgba(244, 114, 182, 0.3);
+    }
+
+    /* ── COMPANY HUB STYLES ── */
+    .company-panel {
+      display: none;
+    }
+
+    .company-panel.active {
+      display: block;
+    }
+
+    .company-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px 16px 0 0;
+      border-bottom: none;
+      padding: 1.5rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .company-logo-area {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .company-badge {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.3rem;
+      padding: 0.5rem 1rem;
+      border: 1px solid;
+      border-radius: 10px;
+      min-width: 70px;
+      text-align: center;
+    }
+
+    .company-name {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--white);
+    }
+
+    .company-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+
+    .company-stats-row {
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .cstat {
+      text-align: center;
+    }
+
+    .cstat-val {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.4rem;
+      color: var(--white);
+      display: block;
+    }
+
+    .cstat-lbl {
+      font-size: 0.65rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .company-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0 0 16px 16px;
+    }
+
+    @media(max-width:700px) {
+      .company-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .company-col {
+      padding: 1.5rem 1.75rem;
+    }
+
+    .company-col+.company-col {
+      border-left: 1px solid var(--border);
+    }
+
+    .ccol-title {
+      font-size: 0.8rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 1rem;
+    }
+
+    .topic-weight-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .tw-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .tw-name {
+      font-size: 0.8rem;
+      color: var(--text);
+      min-width: 160px;
+      flex-shrink: 0;
+    }
+
+    .tw-bar-wrap {
+      flex: 1;
+      height: 6px;
+      background: var(--surface3);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+
+    .tw-bar {
+      height: 100%;
+      border-radius: 100px;
+      transition: width 0.8s ease;
+    }
+
+    .tw-pct {
+      font-size: 0.7rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--muted);
+      min-width: 28px;
+    }
+
+    .hub-feature {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.6rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hub-feature:last-child {
+      border-bottom: none;
+    }
+
+    .hf-icon {
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .hf-name {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--white);
+      margin-bottom: 0.2rem;
+    }
+
+    .hf-desc {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* ── ANALYTICS DASHBOARD ── */
+    .dash-shell {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      min-height: 600px;
+    }
+
+    @media(max-width:768px) {
+      .dash-shell {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .dash-sidebar {
+      background: var(--surface2);
+      border-right: 1px solid var(--border);
+      padding: 1.25rem;
+    }
+
+    .dash-user {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dash-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .dash-uname {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--white);
+    }
+
+    .dash-utag {
+      font-size: 0.7rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--accent);
+    }
+
+    .dash-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .dash-nav-item {
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .dash-nav-item:hover {
+      background: var(--surface3);
+      color: var(--text);
+    }
+
+    .dash-nav-item.active {
+      background: rgba(79, 142, 255, 0.1);
+      color: var(--accent);
+    }
+
+    .dash-main {
+      padding: 1.5rem;
+      overflow: auto;
+    }
+
+    .dash-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    @media(max-width:900px) {
+      .dash-kpi-row {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .dash-kpi {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      text-align: center;
+    }
+
+    .kpi-icon {
+      font-size: 1.2rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .kpi-val {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.4rem;
+      color: var(--white);
+    }
+
+    .kpi-label {
+      font-size: 0.65rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 0.1rem;
+    }
+
+    .kpi-sub {
+      font-size: 0.68rem;
+      color: var(--dim);
+      margin-top: 0.15rem;
+    }
+
+    .dash-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    @media(max-width:800px) {
+      .dash-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .dash-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+    }
+
+    .dcard-title {
+      font-size: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.85rem;
+    }
+
+    .completion-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .comp-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .comp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .comp-name {
+      font-size: 0.82rem;
+      color: var(--text);
+    }
+
+    .comp-pct {
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .comp-bar-wrap {
+      height: 5px;
+      background: var(--surface3);
+      border-radius: 100px;
+      overflow: hidden;
+    }
+
+    .comp-bar {
+      height: 100%;
+      border-radius: 100px;
+      transition: width 1s ease;
+    }
+
+    .comp-sub {
+      font-size: 0.67rem;
+      color: var(--dim);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .dna-donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.85rem;
+    }
+
+    .dna-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .dna-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .dna-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dna-label {
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+
+    .dna-pct {
+      font-size: 0.7rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--muted);
+    }
+
+    .dna-rec {
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: rgba(251, 146, 60, 0.07);
+      border: 1px solid rgba(251, 146, 60, 0.2);
+      border-radius: 8px;
+      padding: 0.6rem 0.85rem;
+      line-height: 1.5;
+    }
+
+    .heatmap-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    @media(max-width:700px) {
+      .heatmap-section {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      row-gap: 6px;
+      align-items: center;
+    }
+
+    .hm-day-labels {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      grid-column: 2;
+    }
+
+    .hm-day-labels span {
+      font-size: 0.65rem;
+      color: var(--dim);
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .hm-week-label {
+      font-size: 0.6rem;
+      color: var(--dim);
+      font-family: 'JetBrains Mono', monospace;
+      text-align: right;
+      padding-right: 8px;
+    }
+
+    .hm-week {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .hm-cell {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+    }
+
+    .hm-cell.lvl0 {
+      background: #1e2535;
+    }
+
+    .hm-cell.lvl1 {
+      background: rgba(79, 142, 255, 0.2);
+    }
+
+    .hm-cell.lvl2 {
+      background: rgba(79, 142, 255, 0.4);
+    }
+
+    .hm-cell.lvl3 {
+      background: rgba(79, 142, 255, 0.65);
+    }
+
+    .hm-cell.lvl4 {
+      background: var(--accent);
+    }
+
+    .hm-col-label {
+      grid-column: 1;
+    }
+
+    .weak-topics {
+      padding-top: 0.25rem;
+    }
+
+    .weak-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .weak-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.6rem 0.85rem;
+    }
+
+    .weak-rank {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--dim);
+      min-width: 20px;
+    }
+
+    .weak-name {
+      font-size: 0.8rem;
+      color: var(--text);
+      margin-bottom: 0.1rem;
+    }
+
+    .weak-acc {
+      font-size: 0.7rem;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .weak-action {
+      font-size: 0.7rem;
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      margin-left: auto;
+      white-space: nowrap;
+      cursor: default;
+    }
+
+    .weak-action:hover {
+      text-decoration: underline;
+    }
+
+    /* ── ADMIN STYLES ── */
+    .admin-arch {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .arch-node.main-node {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      background: linear-gradient(135deg, rgba(79, 142, 255, 0.15), rgba(167, 139, 250, 0.15));
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 1rem 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .arch-icon {
+      font-size: 1.75rem;
+    }
+
+    .arch-label {
+      font-weight: 600;
+      color: var(--white);
+      margin-top: 0.25rem;
+    }
+
+    .arch-branches {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .arch-branch {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    .arch-conn {
+      width: 1px;
+      height: 24px;
+      background: var(--border);
+    }
+
+    .arch-child {
+      background: var(--surface2);
+      border: 1px solid var(--acolor, var(--border));
+      border-radius: 10px;
+      padding: 0.6rem 1rem;
+      font-size: 0.8rem;
+      color: var(--text);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      min-width: 100px;
+    }
+
+    .arch-child div:first-child {
+      font-size: 1.2rem;
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .admin-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+
+    .admin-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--acard, var(--accent));
+    }
+
+    .admin-card:hover {
+      border-color: var(--acard);
+      transform: translateY(-2px);
+    }
+
+    .acard-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .acard-icon {
+      font-size: 1.5rem;
+    }
+
+    .acard-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--white);
+    }
+
+    .acard-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 1rem;
+    }
+
+    .acard-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .aaction {
+      font-size: 0.7rem;
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      cursor: default;
+      transition: all 0.2s;
+    }
+
+    .aaction:hover {
+      border-color: var(--acard);
+      color: var(--acard);
+    }
+  </style>
+
+  <script>
+    function switchJourney(id, btn) {
+      document.querySelectorAll('.journey-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('journey-' + id).classList.add('active');
+      if (btn) {
+        btn.closest('div').querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+      }
+    }
+    function switchCompany(id, btn) {
+      document.querySelectorAll('.company-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('company-' + id).classList.add('active');
+      if (btn) {
+        btn.closest('div').querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+      }
+    }
+  </script>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-brand">AptitudeViz</div>
+    <p>Confidential Internal Proposal · 2026</p>
+    <p style="margin-top:0.5rem;">Built on the same engine-driven, simulation-first philosophy as Codorythm.</p>
+  </footer>
+
+  <script>
+    // ── CATEGORY TABS ──
+    function switchCat(id) {
+      document.querySelectorAll('.cat-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('cat-' + id).classList.add('active');
+      event.target.classList.add('active');
+    }
+
+    // ── SIMULATION ENGINE ──
+    const canvas = document.getElementById('trainCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let s1 = 60, s2 = 40, l1 = 120, l2 = 80;
+    let direction = 'opposite';
+    let simSpeed = 1.0;
+    let playing = true;
+    let progress = 0; // 0 to 1
+    let animId;
+
+    // Sliders
+    document.getElementById('sl-s1').addEventListener('input', e => { s1 = +e.target.value; document.getElementById('v-s1').textContent = s1; updateProblemText(); resetSim(); });
+    document.getElementById('sl-s2').addEventListener('input', e => { s2 = +e.target.value; document.getElementById('v-s2').textContent = s2; updateProblemText(); resetSim(); });
+    document.getElementById('sl-l1').addEventListener('input', e => { l1 = +e.target.value; document.getElementById('v-l1').textContent = l1; updateProblemText(); resetSim(); });
+    document.getElementById('sl-l2').addEventListener('input', e => { l2 = +e.target.value; document.getElementById('v-l2').textContent = l2; updateProblemText(); resetSim(); });
+    document.getElementById('sl-spd').addEventListener('input', e => { simSpeed = +e.target.value; document.getElementById('v-spd').textContent = simSpeed.toFixed(2); });
+
+    function setDir(d) {
+      direction = d;
+      document.getElementById('btn-opp').className = d === 'opposite' ? 'btn btn-primary' : 'btn btn-secondary';
+      document.getElementById('btn-same').className = d === 'same' ? 'btn btn-primary' : 'btn btn-secondary';
+      document.getElementById('ps-dir').textContent = d === 'opposite' ? 'opposite directions' : 'same direction';
+      updateSolutionSteps();
+      resetSim();
+    }
+
+    function calcRelSpeed() {
+      return direction === 'opposite' ? s1 + s2 : Math.abs(s1 - s2);
+    }
+    function calcTime() {
+      const rs = calcRelSpeed();
+      const rsMs = rs * 5 / 18;
+      const dist = l1 + l2;
+      return rsMs > 0 ? dist / rsMs : 9999;
+    }
+
+    function updateMetrics() {
+      const rs = calcRelSpeed();
+      const td = l1 + l2;
+      const t = calcTime();
+      document.getElementById('m-rs').textContent = rs;
+      document.getElementById('m-td').textContent = td;
+      document.getElementById('m-time').textContent = t.toFixed(1) + 's';
+      document.getElementById('m-prog').textContent = Math.round(progress * 100) + '%';
+    }
+
+    function updateProblemText() {
+      document.getElementById('ps-l1').textContent = l1 + 'm';
+      document.getElementById('ps-l2').textContent = l2 + 'm';
+      document.getElementById('ps-s1').textContent = s1 + ' km/h';
+      document.getElementById('ps-s2').textContent = s2 + ' km/h';
+      updateSolutionSteps();
+    }
+
+    function updateSolutionSteps() {
+      const rs = calcRelSpeed();
+      const rsMs = (rs * 5 / 18).toFixed(2);
+      const td = l1 + l2;
+      const t = calcTime().toFixed(1);
+      const op = direction === 'opposite' ? 'opposite directions' : 'same direction';
+      const verb = direction === 'opposite' ? 'sum' : 'difference';
+      const op2 = direction === 'opposite' ? '+' : '−';
+      document.getElementById('ss-dir').textContent = op;
+      document.getElementById('ss-formula1').textContent = `${s1} ${op2} ${s2} = ${rs} km/h`;
+      document.getElementById('ss-conv').textContent = `${rs} × 5/18 = ${rsMs} m/s`;
+      document.getElementById('ss-dist').textContent = `${l1} + ${l2} = ${td} m`;
+      document.getElementById('ss-final').textContent = `${td} ÷ ${rsMs} = ${t} seconds ✓`;
+    }
+
+    // ── DRAWING ──
+    const W = 960, H = 260;
+    canvas.width = W; canvas.height = H;
+
+    function hexToRgb(hex) {
+      const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+      return `${r},${g},${b}`;
+    }
+
+    function drawScene(p) {
+      ctx.clearRect(0, 0, W, H);
+
+      // Sky gradient
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#070d1a');
+      sky.addColorStop(1, '#0c1525');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // Stars
+      ctx.fillStyle = 'rgba(255,255,255,0.4)';
+      const stars = [[50, 20], [120, 35], [200, 15], [350, 40], [500, 10], [650, 30], [800, 20], [900, 45], [150, 60], [450, 55], [750, 50]];
+      stars.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 1, 0, Math.PI * 2); ctx.fill(); });
+
+      // Ground / track bed
+      const ground = ctx.createLinearGradient(0, 155, 0, H);
+      ground.addColorStop(0, '#0a1220');
+      ground.addColorStop(1, '#060a12');
+      ctx.fillStyle = ground;
+      ctx.fillRect(0, 155, W, H - 155);
+
+      // Ballast (gravel)
+      ctx.fillStyle = '#1a2236';
+      ctx.fillRect(0, 165, W, 30);
+
+      // Track rails
+      for (let rail of [175, 183]) {
+        const rg = ctx.createLinearGradient(0, 0, W, 0);
+        rg.addColorStop(0, '#1e3a5f');
+        rg.addColorStop(0.4, '#4f8eff');
+        rg.addColorStop(0.6, '#4f8eff');
+        rg.addColorStop(1, '#1e3a5f');
+        ctx.fillStyle = rg;
+        ctx.fillRect(0, rail, W, 3);
+      }
+
+      // Sleepers
+      ctx.fillStyle = '#1c2d45';
+      for (let x = 0; x < W; x += 40) {
+        ctx.fillRect(x, 168, 24, 17);
+      }
+
+      // Distance marker line
+      if (direction === 'opposite') {
+        // draw a dotted line at meeting point
+        const meetX = W / 2;
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(52,211,153,0.3)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(meetX, 50);
+        ctx.lineTo(meetX, 160);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // ── TRAIN DRAWING FUNCTION ──
+      function drawTrain(cx, cy, length, color1, color2, label, speedLabel, flip = false) {
+        ctx.save();
+        if (flip) {
+          ctx.translate(cx, cy);
+          ctx.scale(-1, 1);
+          ctx.translate(-cx, -cy);
+        }
+
+        const tw = length * 0.35; // scale px per meter
+        const th = 42;
+        const tx = cx - tw / 2;
+        const ty = cy - th;
+
+        // Shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.3)';
+        ctx.fillRect(tx + 3, ty + th + 3, tw, 6);
+
+        // Body gradient
+        const bg = ctx.createLinearGradient(tx, ty, tx, ty + th);
+        bg.addColorStop(0, color1);
+        bg.addColorStop(1, color2);
+        ctx.fillStyle = bg;
+        roundRect(ctx, tx, ty, tw, th, 6);
+        ctx.fill();
+
+        // Roof stripe
+        ctx.fillStyle = 'rgba(255,255,255,0.15)';
+        roundRect(ctx, tx + 2, ty + 2, tw - 4, 8, 3);
+        ctx.fill();
+
+        // Windows
+        const ww = 16, wh = 14;
+        const wCount = Math.max(2, Math.floor(tw / 30));
+        const wSpacing = tw / (wCount + 1);
+        ctx.fillStyle = 'rgba(120,180,255,0.8)';
+        for (let i = 1; i <= wCount; i++) {
+          const wx = tx + i * wSpacing - ww / 2;
+          const wy = ty + 12;
+          roundRect(ctx, wx, wy, ww, wh, 3);
+          ctx.fill();
+          // Window shine
+          ctx.fillStyle = 'rgba(255,255,255,0.3)';
+          ctx.fillRect(wx + 2, wy + 2, 4, 3);
+          ctx.fillStyle = 'rgba(120,180,255,0.8)';
+        }
+
+        // Front face
+        const faceGrad = ctx.createLinearGradient(flip ? tx : tx + tw - 14, ty, flip ? tx + 14 : tx + tw, ty);
+        faceGrad.addColorStop(0, 'rgba(255,255,255,0.1)');
+        faceGrad.addColorStop(1, 'rgba(255,255,255,0.0)');
+        ctx.fillStyle = faceGrad;
+        ctx.fillRect(flip ? tx : tx + tw - 14, ty, 14, th);
+
+        // Headlight
+        const hlX = flip ? tx + 4 : tx + tw - 10;
+        const hlGrad = ctx.createRadialGradient(hlX + 3, ty + th - 8, 0, hlX + 3, ty + th - 8, 12);
+        hlGrad.addColorStop(0, 'rgba(255,240,180,1)');
+        hlGrad.addColorStop(0.3, 'rgba(255,220,100,0.6)');
+        hlGrad.addColorStop(1, 'rgba(255,200,0,0)');
+        ctx.fillStyle = hlGrad;
+        ctx.beginPath();
+        ctx.arc(hlX + 3, ty + th - 8, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff8dc';
+        ctx.beginPath();
+        ctx.arc(hlX + 3, ty + th - 8, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Wheels
+        ctx.fillStyle = '#1a2436';
+        for (let i = 0; i < 4; i++) {
+          const wx = tx + (i + 0.5) * (tw / 4);
+          ctx.beginPath();
+          ctx.arc(wx, ty + th + 3, 7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#4f8eff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          // Wheel shine
+          ctx.fillStyle = 'rgba(79,142,255,0.3)';
+          ctx.beginPath();
+          ctx.arc(wx - 2, ty + th + 1, 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#1a2436';
+        }
+
+        // Smoke particles
+        if (Math.random() > 0.7) {
+          const smokeX = flip ? tx - 5 : tx + tw + 5;
+          ctx.fillStyle = 'rgba(150,180,200,0.15)';
+          ctx.beginPath();
+          ctx.arc(smokeX, ty - 5, 8 + Math.random() * 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+
+        // Label
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.font = 'bold 11px "Space Grotesk", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, cx, ty - 18);
+        // Speed badge
+        ctx.fillStyle = color1;
+        roundRect(ctx, cx - 28, ty - 36, 56, 16, 8);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = '9px "JetBrains Mono", monospace';
+        ctx.fillText(speedLabel, cx, ty - 24);
+        ctx.restore();
+      }
+
+      // ── POSITION TRAINS ──
+      const margin = 80;
+      const trackLen = W - margin * 2;
+
+      let x1, x2;
+
+      if (direction === 'opposite') {
+        // Train A moves right-to-left: starts at right, moves left
+        // Train B moves left-to-right: starts at left, moves right
+        // At p=0: just about to touch noses in center
+        // At p=1: fully passed each other
+
+        const scaledL1 = l1 * 0.35;
+        const scaledL2 = l2 * 0.35;
+        const totalCross = scaledL1 + scaledL2;
+
+        // Meeting center
+        const mc = W / 2;
+        // Train A nose starts at mc, moves left
+        const a_nose_start = mc;
+        const a_nose_end = mc - scaledL1;
+        // Train A center
+        const a_cx_start = a_nose_start + scaledL1 / 2;
+        const a_cx_end = a_nose_end - scaledL1 / 2;
+
+        // Train B tail starts at mc, moves right
+        const b_nose_start = mc;
+        const b_nose_end = mc + scaledL2;
+        const b_cx_start = b_nose_start - scaledL2 / 2;
+        const b_cx_end = b_nose_end + scaledL2 / 2;
+
+        // Approach phase: trains come toward each other
+        if (p <= 0) {
+          x1 = W - margin - scaledL1 / 2 - 20;
+          x2 = margin + scaledL2 / 2 + 20;
+        } else {
+          x1 = lerp(a_cx_start, a_cx_end, p);
+          x2 = lerp(b_cx_start, b_cx_end, p);
+        }
+
+        // Draw approach arrows when before crossing
+        if (progress <= 0.01) {
+          ctx.fillStyle = 'rgba(79,142,255,0.5)';
+          ctx.font = '20px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('←', x1 - 60, 130);
+          ctx.fillText('→', x2 + 60, 130);
+        }
+
+        drawTrain(x1, 155, l1, '#2563eb', '#1d4ed8', 'Train A', `${s1} km/h →`, true);
+        drawTrain(x2, 155, l2, '#7c3aed', '#6d28d9', 'Train B', `${s2} km/h ←`, false);
+
+      } else {
+        // Same direction: Train A behind Train B
+        const scaledL1 = l1 * 0.35;
+        const scaledL2 = l2 * 0.35;
+        if (s1 <= s2) {
+          // can't cross - show note
+          x1 = W * 0.3;
+          x2 = W * 0.65;
+          drawTrain(x1, 155, l1, '#2563eb', '#1d4ed8', 'Train A', `${s1} km/h`, false);
+          drawTrain(x2, 155, l2, '#7c3aed', '#6d28d9', 'Train B', `${s2} km/h`, false);
+          ctx.fillStyle = 'rgba(251,146,60,0.9)';
+          ctx.font = 'bold 13px "Space Grotesk"';
+          ctx.textAlign = 'center';
+          ctx.fillText('⚠ Train A must be faster than Train B to overtake', W / 2, 40);
+        } else {
+          // Train A overtakes Train B
+          const relDist = (l1 + l2) * 0.35;
+          const startGap = trackLen * 0.25;
+          x2 = margin + scaledL2 / 2 + startGap + p * relDist;
+          x1 = x2 - startGap + p * (startGap + relDist);
+          drawTrain(x1, 155, l1, '#2563eb', '#1d4ed8', 'Train A', `${s1} km/h`, false);
+          drawTrain(x2, 155, l2, '#7c3aed', '#6d28d9', 'Train B', `${s2} km/h`, false);
+        }
+      }
+
+      // Progress bar at bottom
+      const pbW = W - 80;
+      ctx.fillStyle = 'rgba(255,255,255,0.05)';
+      roundRect(ctx, 40, H - 22, pbW, 8, 4);
+      ctx.fill();
+      const pFill = ctx.createLinearGradient(40, 0, 40 + pbW, 0);
+      pFill.addColorStop(0, '#4f8eff');
+      pFill.addColorStop(1, '#34d399');
+      ctx.fillStyle = pFill;
+      roundRect(ctx, 40, H - 22, Math.max(8, pbW * progress), 8, 4);
+      ctx.fill();
+
+      // Progress label
+      ctx.fillStyle = 'rgba(255,255,255,0.4)';
+      ctx.font = '10px "JetBrains Mono"';
+      ctx.textAlign = 'left';
+      ctx.fillText('CROSSING PROGRESS', 40, H - 28);
+
+      // Completion flash
+      if (progress >= 1) {
+        ctx.fillStyle = 'rgba(52,211,153,0.08)';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = 'rgba(52,211,153,0.9)';
+        ctx.font = 'bold 22px "DM Serif Display"';
+        ctx.textAlign = 'center';
+        ctx.fillText(`✓ Crossed in ${calcTime().toFixed(1)}s`, W / 2, 60);
+      }
+
+      // Highlight active solution step
+      const steps = document.querySelectorAll('.sol-step');
+      steps.forEach(s => s.classList.remove('active-step'));
+      if (progress < 0.2) steps[0].classList.add('active-step');
+      else if (progress < 0.4) steps[1].classList.add('active-step');
+      else if (progress < 0.6) steps[2].classList.add('active-step');
+      else if (progress < 0.8) steps[3].classList.add('active-step');
+      else steps[4].classList.add('active-step');
+
+      updateMetrics();
+    }
+
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.arcTo(x + w, y, x + w, y + r, r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+      ctx.lineTo(x + r, y + h);
+      ctx.arcTo(x, y + h, x, y + h - r, r);
+      ctx.lineTo(x, y + r);
+      ctx.arcTo(x, y, x + r, y, r);
+      ctx.closePath();
+    }
+
+    let lastTime = null;
+    const DURATION = 6000; // ms for full crossing
+
+    function loop(ts) {
+      if (!playing) { animId = requestAnimationFrame(loop); return; }
+      if (!lastTime) lastTime = ts;
+      const dt = ts - lastTime;
+      lastTime = ts;
+      progress = Math.min(1, progress + (dt / DURATION) * simSpeed);
+      if (progress >= 1) {
+        progress = 1;
+        playing = false;
+        document.getElementById('btnPlayPause').textContent = '▶ Replay';
+      }
+      drawScene(progress);
+      animId = requestAnimationFrame(loop);
+    }
+
+    function togglePlay() {
+      if (progress >= 1) { resetSim(); return; }
+      playing = !playing;
+      if (playing) lastTime = null;
+      document.getElementById('btnPlayPause').textContent = playing ? '⏸ Pause' : '▶ Play';
+    }
+
+    function resetSim() {
+      progress = 0;
+      playing = true;
+      lastTime = null;
+      document.getElementById('btnPlayPause').textContent = '⏸ Pause';
+      updateSolutionSteps();
+    }
+
+    function generateNew() {
+      const speeds = [30, 40, 50, 60, 70, 80, 90, 100];
+      const lengths = [80, 100, 120, 150, 160, 180, 200];
+      s1 = speeds[Math.floor(Math.random() * speeds.length)];
+      s2 = speeds[Math.floor(Math.random() * speeds.length)];
+      l1 = lengths[Math.floor(Math.random() * lengths.length)];
+      l2 = lengths[Math.floor(Math.random() * lengths.length)];
+      document.getElementById('sl-s1').value = s1; document.getElementById('v-s1').textContent = s1;
+      document.getElementById('sl-s2').value = s2; document.getElementById('v-s2').textContent = s2;
+      document.getElementById('sl-l1').value = l1; document.getElementById('v-l1').textContent = l1;
+      document.getElementById('sl-l2').value = l2; document.getElementById('v-l2').textContent = l2;
+      updateProblemText();
+      resetSim();
+    }
+
+    // Init
+    updateProblemText();
+    animId = requestAnimationFrame(loop);
+  </script>
+</body>
+
+</html>
