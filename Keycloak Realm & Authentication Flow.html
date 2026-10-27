@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Keycloak Realm &amp; Authentication Flow — Student Guide</title>
+  <meta name="description"
+    content="An interactive visual guide to Keycloak Realm and Authentication Flow for students. Learn about realms, users, roles, clients, tokens, and protected resources.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    /* ─── TOKENS ─────────────────────────────────────────────── */
+    :root {
+      --bg: #060d1a;
+      --surface1: rgba(255, 255, 255, .04);
+      --surface2: rgba(255, 255, 255, .07);
+      --border: rgba(255, 255, 255, .09);
+      --border-hi: rgba(99, 179, 237, .55);
+      --text: #e8f1ff;
+      --text-soft: #8da0bb;
+      --accent: #4f9cf9;
+      --accent2: #a78bfa;
+      --green: #34d399;
+      --glow-blue: rgba(79, 156, 249, .30);
+      --glow-purple: rgba(167, 139, 250, .25);
+      --glow-green: rgba(52, 211, 153, .25);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --transition: .22s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    /* ─── RESET ───────────────────────────────────────────────── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ─── ANIMATED BACKGROUND ────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 15% 20%, rgba(79, 156, 249, .10) 0%, transparent 70%),
+        radial-gradient(ellipse 55% 45% at 85% 75%, rgba(167, 139, 250, .09) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 50% 50%, rgba(52, 211, 153, .05) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── HEADER ─────────────────────────────────────────────── */
+    header {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 3rem 1.5rem 1.5rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      font-size: .78rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(79, 156, 249, .12);
+      border: 1px solid rgba(79, 156, 249, .25);
+      border-radius: 99px;
+      padding: .35rem .85rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .badge span {
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1)
+      }
+
+      50% {
+        opacity: .5;
+        transform: scale(.75)
+      }
+    }
+
+    h1 {
+      font-size: clamp(1.8rem, 4.5vw, 3rem);
+      font-weight: 900;
+      letter-spacing: -.03em;
+      line-height: 1.15;
+      background: linear-gradient(135deg, #e8f1ff 0%, var(--accent) 45%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: .6rem;
+    }
+
+    .subtitle {
+      color: var(--text-soft);
+      font-size: 1rem;
+      max-width: 52ch;
+      margin: 0 auto 2rem;
+    }
+
+    /* ─── STEP PROGRESS BAR ──────────────────────────────────── */
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .3rem;
+      margin-bottom: .5rem;
+    }
+
+    .progress-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .12);
+      transition: var(--transition);
+    }
+
+    .progress-dot.active {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      transform: scale(1.3);
+    }
+
+    .progress-dot.done {
+      background: var(--green);
+    }
+
+    .step-label {
+      font-size: .78rem;
+      color: var(--text-soft);
+      text-align: center;
+      margin-bottom: 2rem;
+      letter-spacing: .04em;
+    }
+
+    .step-label strong {
+      color: var(--accent);
+    }
+
+    /* ─── LAYOUT ─────────────────────────────────────────────── */
+    .wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 1.25rem 4rem;
+      display: grid;
+      gap: 2rem;
+      grid-template-columns: 1fr;
+    }
+
+    @media (min-width: 900px) {
+      .wrap {
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+        align-items: start;
+      }
+
+      .info-panel {
+        position: sticky;
+        top: 1.5rem;
+      }
+    }
+
+    /* ─── FLOW COLUMN ────────────────────────────────────────── */
+    .flow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* ─── GLASS CARD ─────────────────────────────────────────── */
+    .card {
+      width: 100%;
+      background: var(--surface1);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+    }
+
+    .card:hover {
+      border-color: rgba(99, 179, 237, .3);
+      box-shadow: 0 8px 40px rgba(79, 156, 249, .12);
+    }
+
+    /* ─── CARD HEADER ────────────────────────────────────────── */
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      margin-bottom: 1rem;
+      padding-bottom: .75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .icon-blue {
+      background: rgba(79, 156, 249, .15);
+    }
+
+    .icon-purple {
+      background: rgba(167, 139, 250, .15);
+    }
+
+    .icon-green {
+      background: rgba(52, 211, 153, .15);
+    }
+
+    .card-title-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      padding: 0;
+      line-height: 1.25;
+      transition: color var(--transition);
+    }
+
+    .card-title-btn:hover {
+      color: var(--accent);
+    }
+
+    .card-title-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      border-radius: 4px;
+    }
+
+    /* ─── CHIP GRID ──────────────────────────────────────────── */
+    .chip-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: .6rem;
+    }
+
+    .chip-grid-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    /* ─── CHIP BUTTON ────────────────────────────────────────── */
+    .chip {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: .15rem;
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: .75rem .85rem;
+      font-family: inherit;
+      font-size: .88rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition), transform var(--transition);
+    }
+
+    .chip small {
+      font-size: .75rem;
+      font-weight: 400;
+      color: var(--text-soft);
+      line-height: 1.3;
+    }
+
+    .chip:hover {
+      border-color: rgba(79, 156, 249, .5);
+      background: rgba(79, 156, 249, .07);
+      transform: translateY(-1px);
+    }
+
+    .chip:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .chip.on {
+      border-color: var(--accent) !important;
+      background: rgba(79, 156, 249, .13) !important;
+      box-shadow: 0 0 0 3px rgba(79, 156, 249, .18), 0 4px 24px rgba(79, 156, 249, .20);
+      transform: translateY(-2px);
+    }
+
+    .chip.on-purple.on {
+      border-color: var(--accent2) !important;
+      background: rgba(167, 139, 250, .13) !important;
+      box-shadow: 0 0 0 3px rgba(167, 139, 250, .18), 0 4px 24px rgba(167, 139, 250, .20);
+    }
+
+    .chip.on-green.on {
+      border-color: var(--green) !important;
+      background: rgba(52, 211, 153, .13) !important;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, .18), 0 4px 24px rgba(52, 211, 153, .20);
+    }
+
+    /* ─── AUTH CARD ──────────────────────────────────────────── */
+    .auth-card {
+      width: 88%;
+    }
+
+    @media (max-width: 520px) {
+      .auth-card {
+        width: 100%;
+      }
+    }
+
+    /* ─── SVG CONNECTORS ─────────────────────────────────────── */
+    .connector-fork {
+      width: 88%;
+      height: 48px;
+      display: block;
+      overflow: visible;
+    }
+
+    .connector-arrow {
+      width: 20px;
+      height: 56px;
+      display: block;
+    }
+
+    .connector-fork line,
+    .connector-arrow line {
+      stroke: var(--accent);
+      stroke-width: 1.8;
+      stroke-dasharray: 4 3;
+      animation: dash 1.2s linear infinite;
+    }
+
+    @keyframes dash {
+      to {
+        stroke-dashoffset: -14;
+      }
+    }
+
+    .connector-arrow polygon {
+      fill: var(--accent);
+    }
+
+    /* ─── TOKEN + RESOURCE CHIPS ─────────────────────────────── */
+    .lone-chip {
+      width: 66%;
+      min-width: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: .15rem;
+      background: var(--surface1);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      font-family: inherit;
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      backdrop-filter: blur(14px);
+      transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+    }
+
+    .lone-chip small {
+      font-size: .78rem;
+      font-weight: 400;
+      color: var(--text-soft);
+    }
+
+    .lone-chip:hover {
+      border-color: rgba(79, 156, 249, .4);
+      transform: translateY(-2px);
+    }
+
+    .lone-chip:focus-visible {
+      outline: 2px solid var(--accent);
+    }
+
+    .lone-chip.on {
+      border-color: var(--green) !important;
+      background: rgba(52, 211, 153, .10) !important;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, .18), 0 6px 32px rgba(52, 211, 153, .18);
+      transform: translateY(-2px);
+    }
+
+    /* ─── INFO PANEL ─────────────────────────────────────────── */
+    .info-panel {
+      background: var(--surface1);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem 1.6rem;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      min-height: 300px;
+    }
+
+    .info-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(79, 156, 249, .12);
+      border: 1px solid rgba(79, 156, 249, .22);
+      border-radius: 99px;
+      padding: .28rem .7rem;
+      margin-bottom: .9rem;
+    }
+
+    .info-tag::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: block;
+    }
+
+    .info-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -.02em;
+      margin-bottom: .85rem;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .info-body {
+      color: var(--text-soft);
+      font-size: .93rem;
+    }
+
+    .info-body p {
+      margin-bottom: .65rem;
+    }
+
+    .info-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .info-example {
+      margin-top: 1rem;
+      padding: .85rem 1rem;
+      background: rgba(255, 255, 255, .04);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: .86rem;
+      color: var(--text-soft);
+      line-height: 1.55;
+    }
+
+    .info-example code {
+      font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+      font-size: .82rem;
+      color: var(--accent2);
+      background: rgba(167, 139, 250, .10);
+      border-radius: 4px;
+      padding: .1em .35em;
+    }
+
+    /* ─── NAV CONTROLS ───────────────────────────────────────── */
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      margin-top: 1.25rem;
+      padding-top: 1.1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .controls .spacer {
+      flex: 1;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      font-family: inherit;
+      font-size: .85rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: .5rem 1.1rem;
+      transition: var(--transition);
+      letter-spacing: .01em;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(79, 156, 249, .08);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn:disabled {
+      opacity: .3;
+      cursor: default;
+    }
+
+    .btn-primary {
+      background: rgba(79, 156, 249, .15);
+      border-color: rgba(79, 156, 249, .45);
+      color: var(--accent);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: rgba(79, 156, 249, .25);
+      border-color: var(--accent);
+    }
+
+    /* ─── ANIMATE PANEL ON CHANGE ────────────────────────────── */
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .info-panel.animating .info-inner {
+      animation: fadeSlide .28s ease both;
+    }
+
+    /* ─── KEYBOARD HINT ──────────────────────────────────────── */
+    .kbd-hint {
+      text-align: center;
+      font-size: .73rem;
+      color: var(--text-soft);
+      margin-top: .5rem;
+    }
+
+    kbd {
+      display: inline-block;
+      font-family: inherit;
+      font-size: .7rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: .1em .38em;
+      color: var(--text-soft);
+    }
+
+    /* ─── RESPONSIVE ─────────────────────────────────────────── */
+    @media (max-width: 520px) {
+      .chip-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .chip-grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .lone-chip {
+        width: 85%;
+      }
+
+      .auth-card {
+        width: 100%;
+      }
+
+      h1 {
+        font-size: 1.7rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ─── HEADER ──────────────────────────────────────────── -->
+  <header>
+    <h1>Keycloak Realm &amp; Authentication Flow</h1>
+  </header>
+
+  <!-- ─── MAIN CONTENT ────────────────────────────────────── -->
+  <main class="wrap">
+
+    <!-- LEFT: FLOW DIAGRAM -->
+    <div class="flow" role="group" aria-label="Authentication flow diagram">
+
+      <!-- Realm Card -->
+      <div class="card" id="realmCard">
+        <div style="align-items: center; justify-content: center;" class="card-header">
+          <button class="card-title-btn chip on" data-k="realm" id="btn-realm" aria-pressed="true"
+            style="font-size: 25px;">
+            Realm
+          </button>
+        </div>
+        <div class="chip-grid" role="group" aria-label="Realm components">
+          <button class="chip" data-k="users" id="btn-users">Users<small>Accounts &amp;
+              credentials</small></button>
+          <button class="chip" data-k="roles" id="btn-roles"> Roles<small>Permissions &amp;
+              access</small></button>
+          <button class="chip" data-k="clients" id="btn-clients"> Clients<small>Your
+              applications</small></button>
+        </div>
+      </div>
+
+      <!-- Fork connector -->
+      <svg class="connector-fork" viewBox="0 0 200 48" preserveAspectRatio="none" aria-hidden="true">
+        <line x1="100" y1="0" x2="40" y2="48" vector-effect="non-scaling-stroke" />
+        <line x1="100" y1="0" x2="160" y2="48" vector-effect="non-scaling-stroke" />
+      </svg>
+
+      <!-- Auth Request Card -->
+      <div class="card auth-card" id="authCard">
+        <div class="card-header" style="justify-content: center;">
+          <button class="card-title-btn chip on-purple" data-k="auth" id="btn-auth">
+            Authentication Request
+          </button>
+        </div>
+        <div class="chip-grid chip-grid-2" role="group" aria-label="Authentication inputs">
+          <button class="chip on-purple" data-k="cred" id="btn-cred"> User Credentials<small>Validated against
+              Users</small></button>
+          <button class="chip on-purple" data-k="secret" id="btn-secret">Client Secret<small>From Client in
+              Realm</small></button>
+        </div>
+      </div>
+
+      <!-- Arrow connector -->
+      <svg class="connector-arrow" viewBox="0 0 20 56" aria-hidden="true">
+        <line x1="10" y1="0" x2="10" y2="46" />
+        <polygon points="4,44 16,44 10,54" fill="var(--accent)" />
+      </svg>
+
+      <!-- Tokens Issued -->
+      <button class="lone-chip on-green" data-k="tokens" id="btn-tokens" aria-pressed="false">
+        Tokens Issued
+        <small>ID &amp; Access Tokens (includes roles)</small>
+      </button>
+
+      <!-- Arrow connector -->
+      <svg class="connector-arrow" viewBox="0 0 20 56" aria-hidden="true">
+        <line x1="10" y1="0" x2="10" y2="46" />
+        <polygon points="4,44 16,44 10,54" fill="var(--accent)" />
+      </svg>
+
+      <!-- Protected Resource -->
+      <button class="lone-chip on-green" data-k="resource" id="btn-resource" aria-pressed="false">
+        Protected Resource
+        <small>Validates Token &amp; grants access</small>
+      </button>
+
+    </div>
+
+    <!-- RIGHT: INFO PANEL -->
+    <aside class="info-panel" aria-live="polite" aria-atomic="true">
+      <div class="info-inner" id="infoInner">
+        <div class="info-tag" id="infoTag"></div>
+        <h2 class="info-title" id="infoTitle"></h2>
+        <div class="info-body" id="infoBody"></div>
+        <div class="info-example" id="infoExample"></div>
+      </div>
+      <div class="controls">
+        <button class="btn" id="prevBtn" disabled>&#8592; Back</button>
+        <span class="spacer"></span>
+        <button class="btn btn-primary" id="nextBtn">Next &#8594;</button>
+      </div>
+    </aside>
+
+  </main>
+
+  <script>
+    var D = {
+      realm: {
+        t: "Realm",
+        tag: "The Container",
+        b: [
+          "A <strong>realm</strong> is an isolated space inside Keycloak. It holds its own users, roles, and clients — nothing is shared with other realms.",
+          "Think of one realm per organisation or application. A student in the <em>college</em> realm cannot access the <em>staff</em> realm."
+        ],
+        ex: "Example: <code>college</code> realm for students, <code>admin</code> realm for staff."
+      },
+      users: {
+        t: "Users",
+        tag: "Inside the Realm",
+        b: [
+          "Users are the people (or accounts) who log in. Keycloak stores their username, password, email and custom attributes.",
+          "Credentials are checked against this user list during login. You can also link to external directories like LDAP or Active Directory."
+        ],
+        ex: "Example: <code>asha</code>, a student account with email <code>asha@college.edu</code>."
+      },
+      roles: {
+        t: "Roles",
+        tag: "Inside the Realm",
+        b: [
+          "Roles describe <strong>what a user is allowed to do</strong>. They are assigned to users and appear inside the access token after login.",
+          "Your application reads these roles to decide which features to show or restrict. Roles can also be grouped into composite roles."
+        ],
+        ex: "Example roles: <code>student</code>, <code>teacher</code>, <code>admin</code>."
+      },
+      clients: {
+        t: "Clients",
+        tag: "Inside the Realm",
+        b: [
+          "A <strong>client</strong> is any application that asks Keycloak to log users in — a web app, mobile app, or backend API.",
+          "Each client is registered in the realm with its own ID and redirect URLs, and optionally a secret key for secure communication."
+        ],
+        ex: "Example: <code>lms-web</code> (React front-end), <code>lms-api</code> (Node.js backend)."
+      },
+      auth: {
+        t: "Authentication Request",
+        tag: "Step 1 — Initiate",
+        b: [
+          "The application redirects the user to Keycloak to sign in. Two things are verified: <strong>who the user is</strong>, and <strong>which application is asking</strong>.",
+          "Both checks use data that lives in the realm — user credentials and client registration."
+        ],
+        ex: "Endpoint: <code>/realms/college/protocol/openid-connect/auth</code> using <em>Authorization Code Flow</em>."
+      },
+      cred: {
+        t: "User Credentials",
+        tag: "Step 1a — Who are you?",
+        b: [
+          "The username and password the user types in. Keycloak validates them against the Users stored in the realm.",
+          "If they match, the user is <strong>authenticated</strong>. If not, Keycloak rejects the request and no token is issued."
+        ],
+        ex: "Wrong password? No token issued. Correct credentials? Proceed to token generation."
+      },
+      secret: {
+        t: "Client Secret",
+        tag: "Step 1b — Which app?",
+        b: [
+          "A password for the application itself. It proves the request really comes from the registered client — not a fake app impersonating it.",
+          "<strong>Never expose the secret in browser code.</strong> Keep it server-side only. Public clients (SPAs) use PKCE instead."
+        ],
+        ex: "Public clients (React/Angular): use <code>PKCE</code>. Confidential clients (servers): use <code>client_secret</code>."
+      },
+      tokens: {
+        t: "Tokens Issued",
+        tag: "Step 2 — You are in!",
+        b: [
+          "After successful login, Keycloak returns signed <strong>JWT tokens</strong>. The <em>ID Token</em> says who the user is. The <em>Access Token</em> says what they may do — and carries their roles.",
+          "Tokens are self-contained and signed, so APIs can trust them without calling Keycloak again. They expire after a short time for security."
+        ],
+        ex: "Access token payload: <code>\"realm_access\": {\"roles\": [\"student\"]}</code>"
+      },
+      resource: {
+        t: "Protected Resource",
+        tag: "Step 3 — Access Granted",
+        b: [
+          "Your API or application receives the access token with each request. It verifies the signature, checks the expiry, and inspects the roles before allowing access.",
+          "The resource <strong>never sees the user's password</strong> — only the signed token. This is the beauty of token-based auth."
+        ],
+        ex: "Request header: <code>Authorization: Bearer &lt;access_token&gt;</code>"
+      }
+    };
+
+    var order = ["realm", "users", "roles", "clients", "auth", "cred", "secret", "tokens", "resource"];
+    var current = 0;
+
+    function show(k) {
+      current = order.indexOf(k);
+      var d = D[k];
+
+      document.querySelectorAll('.chip, .card-title-btn, .lone-chip').forEach(function (el) {
+        el.classList.toggle('on', el.dataset.k === k);
+      });
+
+      /* Animate info panel */
+      var panel = document.querySelector('.info-panel');
+      panel.classList.add('animating');
+      setTimeout(function () { panel.classList.remove('animating'); }, 320);
+
+      document.getElementById('infoTag').textContent = d.tag;
+      document.getElementById('infoTitle').textContent = d.t;
+      document.getElementById('infoBody').innerHTML = d.b.map(function (p) { return '<p>' + p + '</p>'; }).join('');
+      document.getElementById('infoExample').innerHTML = d.ex;
+
+      document.getElementById('prevBtn').disabled = current === 0;
+      document.getElementById('nextBtn').disabled = current === order.length - 1;
+    }
+
+    document.querySelectorAll('[data-k]').forEach(function (el) {
+      el.addEventListener('click', function () { show(el.dataset.k); });
+    });
+
+    document.getElementById('nextBtn').onclick = function () {
+      if (current < order.length - 1) show(order[current + 1]);
+    };
+    document.getElementById('prevBtn').onclick = function () {
+      if (current > 0) show(order[current - 1]);
+    };
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' && current < order.length - 1) show(order[current + 1]);
+      if (e.key === 'ArrowLeft' && current > 0) show(order[current - 1]);
+    });
+
+    show('realm');
+  </script>
+</body>
+
+</html>
